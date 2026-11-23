@@ -3,8 +3,6 @@ _: {
     services = {
       thermald.enable = true;
 
-      earlyoom.enable = false;
-
       tuned = {
         enable = true;
         ppdSupport = true;
@@ -42,9 +40,8 @@ _: {
 
     zramSwap = {
       enable = true;
-      algorithm = "lz4";
-      memoryPercent = 100;
-      memoryMax = 8 * 1024 * 1024 * 1024;
+      algorithm = "zstd";
+      memoryPercent = 50;
       priority = 100;
     };
 
