@@ -25,12 +25,10 @@ _: {
   in {
     boot = {
       loader = {
-        grub = {
+        systemd-boot = {
           enable = true;
-          efiSupport = true;
-          device = "nodev";
-          useOSProber = true;
           configurationLimit = 10;
+          editor = false;
         };
         efi.canTouchEfiVariables = true;
         timeout = 5;
