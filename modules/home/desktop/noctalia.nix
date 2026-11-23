@@ -23,6 +23,7 @@ _: {
             "noctalia/screen_recorder"
             "aristides/udiskie"
             "yuuto/calculator"
+            "avivbintangaringga/nix-monitor"
           ];
           auto_update = "all";
           source = [
@@ -103,9 +104,8 @@ _: {
           enabled = true;
           transition_on_startup = true;
           directory = wallpapersDir;
-          default.path = "${wallpapersDir}/default.jpg";
-          last.path = "${wallpapersDir}/default.jpg";
-          monitors."eDP-1".path = "${wallpapersDir}/default.jpg";
+          default.path = "${wallpapersDir}/nature/night_arctic.jpg";
+          last.path = "${wallpapersDir}/nature/night_arctic.jpg";
         };
 
         backdrop = {
@@ -123,44 +123,6 @@ _: {
 
         lockscreen_widgets = {
           enabled = true;
-          schema_version = 2;
-          widget_order = [
-            "lockscreen-login-box@eDP-1"
-          ];
-          grid = {
-            cell_size = 16;
-            major_interval = 4;
-            visible = false;
-          };
-          widget = {
-            "lockscreen-login-box@eDP-1" = {
-              box_height = 196.0;
-              box_width = 810.0;
-              cx = 960.0;
-              cy = 898.0;
-              output = "eDP-1";
-              placement_height = 1080.0;
-              placement_width = 1920.0;
-              rotation = 0.0;
-              type = "login_box";
-              settings = {
-                background_color = "surface_container";
-                background_opacity = 0.88;
-                background_radius = 12.0;
-                center_password_text = false;
-                input_opacity = 1.0;
-                input_radius = 6.0;
-                layout = "regular";
-                show_caps_lock = true;
-                show_keyboard_layout = true;
-                show_login_button = true;
-                show_media = true;
-                show_session_buttons = true;
-                show_unlock_hint = true;
-                show_weather = true;
-              };
-            };
-          };
         };
 
         desktop_widgets = {
@@ -266,7 +228,7 @@ _: {
         bar.default = {
           capsule = true;
           background_opacity = 0.6;
-          start = ["workspaces" "privacy" "active_window" "group:g5"];
+          start = ["workspaces" "privacy" "group:g5" "nix-monitor"];
           center = ["media" "clock"];
           end = [
             "lock_keys"
@@ -396,6 +358,10 @@ _: {
           };
           taskbar = {
             group_by_workspace = true;
+          };
+          nix-monitor = {
+            type = "avivbintangaringga/nix-monitor:nix-monitor";
+            show_text = false;
           };
           spacer_1 = {type = "spacer";};
         };
