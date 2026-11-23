@@ -1,5 +1,5 @@
 _: {
-  flake.modules.nixos.persistence = {pkgs, ...}: {
+  flake.modules.nixos.persistence = _: {
     preservation = {
       enable = true;
       preserveAt."/persistent" = {

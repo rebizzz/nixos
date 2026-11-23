@@ -1,12 +1,5 @@
-{inputs, ...}: {
-  flake.modules.nixos.power = {
-    pkgs,
-    lib,
-    config,
-    ...
-  }: let
-    user = config.users.users.${config.myConfig.user.name};
-  in {
+_: {
+  flake.modules.nixos.power = _: {
     services = {
       thermald.enable = true;
 

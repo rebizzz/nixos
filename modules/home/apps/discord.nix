@@ -1,7 +1,7 @@
 {inputs, ...}: let
   amoledCordTheme = "https://raw.githubusercontent.com/LuckFire/amoled-cord/343808e7d5297223e43868b3955da4cbbd01ceef/clients/amoled-cord.theme.css";
 in {
-  flake.modules.homeManager.discord = {options, ...}: {
+  flake.modules.homeManager.discord = _: {
     imports = [inputs.nixcord.homeModules.nixcord];
 
     programs.nixcord = {
