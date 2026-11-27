@@ -60,13 +60,8 @@ _: {
             visibility: visible !important;
           }
 
-          .titlebar-buttonbox-container,
-          .titlebar-buttonbox,
-          .titlebar-min,
-          .titlebar-max,
-          .titlebar-close {
-            display: flex !important;
-            visibility: visible !important;
+          .titlebar-buttonbox-container {
+            display: none !important;
           }
 
           #sidebar-main {
