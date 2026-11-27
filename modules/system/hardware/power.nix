@@ -3,6 +3,20 @@ _: {
     services = {
       thermald.enable = true;
 
+      earlyoom = {
+        enable = true;
+        freeMemThreshold = 8;
+        freeMemKillThreshold = 4;
+        freeSwapThreshold = 70;
+        freeSwapKillThreshold = 60;
+        extraArgs = [
+          "--prefer"
+          "^(Isolated Web Co|Web Content|\\.Discord-wrappe|Discord|equibop|chromium|electron)$"
+          "--avoid"
+          "^(systemd|umbriel|\\.umbriel-wrappe|noctalia|\\.noctalia-wrapp|kitty|\\.kitty-wrapped|fish|pipewire|dbus-broker|oo7-daemon)$"
+        ];
+      };
+
       tuned = {
         enable = true;
         ppdSupport = true;
@@ -43,20 +57,6 @@ _: {
       algorithm = "zstd";
       memoryPercent = 50;
       priority = 100;
-    };
-
-    systemd = {
-      oomd = {
-        enable = true;
-        enableUserSlices = true;
-        settings = {
-          OOM = {
-            SwapUsedLimit = "90%";
-            DefaultMemoryPressureLimit = "60%";
-            DefaultMemoryPressureDurationSec = "20s";
-          };
-        };
-      };
     };
 
     boot = {

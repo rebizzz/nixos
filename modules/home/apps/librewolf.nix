@@ -85,6 +85,49 @@ _: {
             visibility: visible !important;
             opacity: 1 !important;
           }
+
+          menupopup {
+            appearance: none !important;
+            background: transparent !important;
+            border: none !important;
+          }
+
+          menupopup::part(content),
+          .menupopup-arrowscrollbox {
+            background-color: #101010 !important;
+            color: rgba(255, 255, 255, 0.85) !important;
+            border: 1px solid #303030 !important;
+            border-radius: 10px !important;
+            padding: 6px !important;
+          }
+
+          menupopup > menuitem,
+          menupopup > menu {
+            appearance: none !important;
+            border-radius: 6px !important;
+            padding: 6px 10px !important;
+            color: rgba(255, 255, 255, 0.85) !important;
+          }
+
+          menupopup > :is(menuitem, menu)[_moz-menuactive="true"]:not([disabled="true"]) {
+            background-color: #303030 !important;
+            color: #ffffff !important;
+          }
+
+          menupopup > menuseparator {
+            appearance: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+            height: 1px !important;
+            border: none !important;
+            border-top: 1px solid #2a2a2e !important;
+            margin: 5px 8px !important;
+          }
+
+          menupopup > menuseparator::before {
+            display: none !important;
+          }
         '';
       };
 
@@ -138,6 +181,7 @@ _: {
         "gfx.canvas.accelerated.cache-size" = 512;
         "gfx.content.skia-font-cache-size" = 20;
         "browser.cache.jsbc_compression_level" = 3;
+        "browser.tabs.unloadOnLowMemory" = true;
         "media.memory_cache_max_size" = 65536;
         "media.cache_readahead_limit" = 3600;
         "media.cache_resume_threshold" = 1800;
@@ -182,6 +226,9 @@ _: {
         "browser.download.manager.addToRecentDocs" = false;
         "findbar.highlightAll" = true;
         "browser.bookmarks.openInTabClosesMenu" = false;
+        "cookiebanners.service.mode" = 1;
+        "cookiebanners.service.mode.privateBrowsing" = 1;
+        "browser.download.open_pdf_attachments_inline" = true;
         "full-screen-api.transition-duration.enter" = "0 0";
         "full-screen-api.transition-duration.leave" = "0 0";
         "full-screen-api.warning.delay" = -1;
