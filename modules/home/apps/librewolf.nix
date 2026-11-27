@@ -139,13 +139,18 @@ _: {
         "gfx.content.skia-font-cache-size" = 20;
         "browser.cache.jsbc_compression_level" = 3;
         "media.memory_cache_max_size" = 65536;
+        "media.cache_readahead_limit" = 3600;
+        "media.cache_resume_threshold" = 1800;
+        "browser.privatebrowsing.forceMediaMemoryCache" = true;
         "image.mem.decode_bytes_at_a_time" = 32768;
         "network.buffer.cache.size" = 262144;
         "network.buffer.cache.count" = 128;
         "network.http.max-connections" = 1800;
         "network.http.max-persistent-connections-per-server" = 10;
         "network.http.max-urgent-start-excessive-connections-per-host" = 5;
+        "network.http.request.max-start-delay" = 5;
         "network.http.pacing.requests.enabled" = false;
+        "network.dnsCacheExpiration" = 3600;
         "network.ssl_tokens_cache_capacity" = 10240;
         "browser.cache.disk.enable" = true;
 
@@ -153,18 +158,39 @@ _: {
         "media.hardware-video-decoding.enabled" = true;
         "widget.use-aspect-ratio" = true;
 
+        "apz.overscroll.enabled" = true;
         "general.smoothScroll" = true;
         "general.smoothScroll.msdPhysics.enabled" = true;
+        "general.smoothScroll.msdPhysics.continuousMotionMaxDeltaMS" = 12;
+        "general.smoothScroll.msdPhysics.motionBeginSpringConstant" = 600;
+        "general.smoothScroll.msdPhysics.regularSpringConstant" = 650;
+        "general.smoothScroll.msdPhysics.slowdownMinDeltaMS" = 25;
+        "general.smoothScroll.msdPhysics.slowdownMinDeltaRatio" = "2";
+        "general.smoothScroll.msdPhysics.slowdownSpringConstant" = 250;
+        "general.smoothScroll.currentVelocityWeighting" = "1";
+        "general.smoothScroll.stopDecelerationWeighting" = "1";
+        "mousewheel.default.delta_multiplier_y" = 300;
 
         "browser.newtabpage.activity-stream.feeds.topsites" = false;
         "browser.newtabpage.activity-stream.feeds.section.topstories" = false;
         "browser.newtabpage.activity-stream.section.highlights.includePocket" = false;
         "browser.newtabpage.activity-stream.showSponsored" = false;
         "browser.newtabpage.activity-stream.showSponsoredTopSites" = false;
+        "browser.aboutConfig.showWarning" = false;
+        "browser.preferences.moreFromMozilla" = false;
+        "browser.urlbar.trending.featureGate" = false;
+        "browser.download.manager.addToRecentDocs" = false;
+        "findbar.highlightAll" = true;
+        "browser.bookmarks.openInTabClosesMenu" = false;
         "full-screen-api.transition-duration.enter" = "0 0";
         "full-screen-api.transition-duration.leave" = "0 0";
         "full-screen-api.warning.delay" = -1;
         "full-screen-api.warning.timeout" = 0;
+
+        "browser.sessionstore.interval" = 60000;
+        "gfx.webrender.all" = true;
+        "browser.compactmode.show" = true;
+        "browser.uidensity" = 1;
 
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
       };
