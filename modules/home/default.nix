@@ -22,7 +22,7 @@
       fish
       git
       micro
-      librewolf
+      brave
       discord
       theme
       mime
@@ -48,7 +48,7 @@
         ".config/gtk-3.0/bookmarks".text = bookmarks;
       };
       sessionVariables = {
-        BROWSER = "librewolf";
+        BROWSER = "brave-origin";
       };
     };
 

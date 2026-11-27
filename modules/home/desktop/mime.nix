@@ -1,5 +1,5 @@
 _: let
-  web = "librewolf.desktop";
+  web = "brave-origin.desktop";
   image = "org.gnome.Loupe.desktop";
   av = "mpv.desktop";
   doc = "org.gnome.Papers.desktop";

@@ -11,7 +11,7 @@
         repeat = false;
       };
       "Mod+B" = {
-        action = "spawn librewolf --new-window";
+        action = "spawn brave-origin --new-window";
         repeat = false;
       };
       "Mod+E" = {

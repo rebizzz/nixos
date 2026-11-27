@@ -53,7 +53,7 @@ _: {
         };
       }
       {
-        match.app_id = "^librewolf$";
+        match.app_id = "^(brave-origin|brave-browser|brave)$";
         default_maximize = true;
       }
       {

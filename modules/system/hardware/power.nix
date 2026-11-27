@@ -11,7 +11,7 @@ _: {
         freeSwapKillThreshold = 60;
         extraArgs = [
           "--prefer"
-          "^(Isolated Web Co|Web Content|\\.Discord-wrappe|Discord|equibop|chromium|electron)$"
+          "^(\\.Discord-wrappe|Discord|equibop|chromium|brave|electron)$"
           "--avoid"
           "^(systemd|umbriel|\\.umbriel-wrappe|noctalia|\\.noctalia-wrapp|kitty|\\.kitty-wrapped|fish|pipewire|dbus-broker|oo7-daemon)$"
         ];
