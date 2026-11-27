@@ -1,0 +1,41 @@
+{inputs, ...}: {
+  flake.modules.nixos.desktop = {
+    pkgs,
+    config,
+    ...
+  }: {
+    imports = [inputs.umbriel.nixosModules.default];
+
+    programs = {
+      umbriel = {
+        enable = true;
+      };
+
+      nh = {
+        enable = true;
+        flake = "${config.users.users.${config.myConfig.user.name}.home}/opt/nixos";
+      };
+
+      thunar = {
+        enable = true;
+        plugins = with pkgs; [
+          thunar-archive-plugin
+          thunar-volman
+          thunar-media-tags-plugin
+          thunar-shares-plugin
+        ];
+      };
+    };
+
+    environment.systemPackages = [
+      pkgs.ffmpegthumbnailer
+      pkgs.file-roller
+
+      pkgs.loupe
+      pkgs.papers
+      pkgs.xdg-utils
+      pkgs.dex
+      pkgs.wl-clipboard
+    ];
+  };
+}
