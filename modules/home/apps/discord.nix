@@ -6,14 +6,15 @@ in {
 
     programs.nixcord = {
       enable = true;
-      discord.enable = false;
 
-      equibop = {
+      discord = {
         enable = true;
+        equicord.enable = true;
+        krisp.enable = true;
       };
 
       userPlugins = {
-        OrionQuests = "github:nyxxbit/discord-quest-completer/b27f0802d1c62e50db97212dae3b3641fd55a91e";
+        OrionQuests = "github:nyxxbit/discord-quest-completer/161892caa5e6aa1e76868c2cbeaba4575c0cb6dc";
       };
 
       extraConfig = {

@@ -29,7 +29,7 @@ _: {
         default_floating = true;
       }
       {
-        match.app_id = "^(serein|Serein|cz\\.viceverse\\.serein|equibop|Equibop|discord|vesktop|whatsapp.*)$";
+        match.app_id = "^(serein|Serein|cz\\.viceverse\\.serein|discord|Discord|vesktop|whatsapp.*)$";
         default_scratchpad = "communication";
         default_floating_size = {
           width = 0.9;
@@ -53,7 +53,7 @@ _: {
         };
       }
       {
-        match.app_id = "^(brave-origin|brave-browser|brave|firefox)$";
+        match.app_id = "^librewolf$";
         default_maximize = true;
       }
       {

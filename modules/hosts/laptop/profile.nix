@@ -19,7 +19,7 @@
       greeter
       persistence
       tools
-      brave
+      librewolf
     ];
   };
 }
