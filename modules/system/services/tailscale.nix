@@ -3,6 +3,7 @@ _: {
     services.tailscale = {
       enable = true;
       useRoutingFeatures = "client";
+      extraDaemonFlags = ["--no-logs-no-support"];
       extraSetFlags = ["--accept-dns=false"];
     };
 

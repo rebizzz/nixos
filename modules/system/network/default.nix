@@ -8,6 +8,7 @@ _: {
         # DHCP and flushed the resolved cache each reconnect.
         wifi.macAddress = "stable";
         unmanaged = ["interface-name:tailscale*"];
+        settings.connectivity.enabled = false;
 
         ensureProfiles = {
           environmentFiles = [config.sops.templates."network-manager.env".path];
@@ -71,10 +72,8 @@ _: {
           FallbackDNS = [
             "1.1.1.1#one.one.one.one"
             "1.0.0.1#one.one.one.one"
-            "8.8.8.8#dns.google"
-            "8.8.4.4#dns.google"
             "2606:4700:4700::1111#one.one.one.one"
-            "2001:4860:4860::8888#dns.google"
+            "2606:4700:4700::1001#one.one.one.one"
           ];
           DNSSEC = "no";
           Domains = "~.";

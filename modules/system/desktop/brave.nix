@@ -13,7 +13,7 @@ _: {
         DefaultSearchProviderName = "DuckDuckGo";
         DefaultSearchProviderSearchURL = "https://duckduckgo.com/?q={searchTerms}";
         DefaultSearchProviderSuggestURL = "https://duckduckgo.com/ac/?q={searchTerms}&type=list";
-        SearchSuggestEnabled = true; # Keep speculative searchbar suggestions active
+        SearchSuggestEnabled = false; # Do not send omnibox keystrokes before Enter
         NetworkPredictionOptions = 2; # 2 = disable prefetch, preconnect, and prerendering
         ShowFullUrlsInAddressBar = true;
 
@@ -62,7 +62,7 @@ _: {
         ThirdPartyAiChatSettings = 1;
 
         # Privacy, Security & Network Hardening
-        SafeBrowsingProtectionLevel = 1;
+        SafeBrowsingProtectionLevel = 0;
         RemoteDebuggingAllowed = false;
         WebRtcIPHandling = "default_public_interface_only";
         WebRtcEventLogCollectionAllowed = false;
