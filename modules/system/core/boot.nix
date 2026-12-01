@@ -87,6 +87,7 @@ _: {
     };
 
     systemd = {
+      coredump.enable = false;
       settings.Manager.DefaultTimeoutStopSec = "45s";
 
       services.emergency.overrideStrategy = "asDropin";
