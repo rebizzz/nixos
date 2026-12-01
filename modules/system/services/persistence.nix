@@ -20,6 +20,7 @@ _: {
           "/var/lib/NetworkManager"
           "/var/log/journal"
           "/var/lib/tailscale"
+          "/var/lib/libvirt"
           {
             directory = "/var/lib/chrony";
             user = "chrony";

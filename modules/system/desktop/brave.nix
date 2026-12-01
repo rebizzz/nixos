@@ -10,11 +10,11 @@ _: {
 
         # Search Engine & Omnibox
         DefaultSearchProviderEnabled = true;
-        DefaultSearchProviderName = "Brave Search";
-        DefaultSearchProviderSearchURL = "https://search.brave.com/search?q={searchTerms}";
-        DefaultSearchProviderSuggestURL = "https://search.brave.com/api/suggest?q={searchTerms}";
+        DefaultSearchProviderName = "DuckDuckGo";
+        DefaultSearchProviderSearchURL = "https://duckduckgo.com/?q={searchTerms}";
+        DefaultSearchProviderSuggestURL = "https://duckduckgo.com/ac/?q={searchTerms}&type=list";
         SearchSuggestEnabled = true; # Keep speculative searchbar suggestions active
-        NetworkPredictionOptions = 0; # 0 = prefetch, preconnect and prerender on any connection
+        NetworkPredictionOptions = 2; # 2 = disable prefetch, preconnect, and prerendering
         ShowFullUrlsInAddressBar = true;
 
         # Bookmarks & UI Cleanup
@@ -62,7 +62,6 @@ _: {
         ThirdPartyAiChatSettings = 1;
 
         # Privacy, Security & Network Hardening
-        SitePerProcess = true;
         SafeBrowsingProtectionLevel = 1;
         RemoteDebuggingAllowed = false;
         WebRtcIPHandling = "default_public_interface_only";
