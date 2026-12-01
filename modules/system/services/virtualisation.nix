@@ -4,7 +4,12 @@ _: {
     pkgs,
     ...
   }: {
-    environment.systemPackages = [pkgs.gnome-boxes];
+    environment.systemPackages = [
+      pkgs.virt-viewer
+      pkgs.swtpm
+    ];
+
+    programs.virt-manager.enable = true;
 
     virtualisation = {
       libvirtd = {
