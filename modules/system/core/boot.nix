@@ -34,7 +34,6 @@ _: {
         timeout = 5;
       };
 
-      kernelPackages = pkgs.linuxPackages_zen;
       kernelModules = ["tcp_bbr"];
       kernelParams = [
         "quiet"
