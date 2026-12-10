@@ -1,11 +1,14 @@
 {
   lib,
   modulesPath,
+  pkgs,
   ...
 }: {
   imports = [(modulesPath + "/installer/scan/not-detected.nix")];
 
   boot = {
+    kernelPackages = pkgs.linuxPackages_zen;
+
     initrd = {
       availableKernelModules = [
         "xhci_pci"
