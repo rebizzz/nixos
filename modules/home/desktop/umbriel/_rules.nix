@@ -118,46 +118,8 @@ _: {
         default_floating = true;
       }
       {
-        match = {
-          app_id = "^steam$";
-          title = "^Steam$";
-        };
-        default_floating = true;
-        default_floating_size_px = {
-          width = 1100;
-          height = 700;
-        };
-      }
-      {
-        match = {
-          app_id = "^steam$";
-          title = "^Friends List$";
-        };
-        default_floating = true;
-        default_floating_size_px = {
-          width = 460;
-          height = 800;
-        };
-      }
-      {
-        match.app_id = "^steam_app_[0-9]+$";
-        default_fullscreen = true;
-      }
-      {
         match.title = "^Select what to share$";
         default_floating = true;
-      }
-      # Keep Steam notification toasts in the bottom-right corner without stealing
-      # focus, and pin them so workspace switches do not hide them.
-      {
-        match.title = "^notificationtoasts_.+_desktop";
-        default_position = {
-          anchor = "bottom_right";
-          x = 0;
-          y = 0;
-        };
-        default_focused = false;
-        default_pinned = true;
       }
     ];
 

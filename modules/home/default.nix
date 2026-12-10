@@ -28,12 +28,11 @@
       mime
       prismlauncher
       aria2
-      mpv
       flatpak
     ];
 
     home = {
-      stateVersion = "26.11";
+      stateVersion = "27.05";
       username = osConfig.myConfig.user.name;
       homeDirectory = osConfig.myConfig.user.home;
       packages = [

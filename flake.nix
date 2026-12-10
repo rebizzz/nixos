@@ -26,14 +26,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixcord = {
-      url = "github:4evy/nixcord";
+    noctalia = {
+      url = "github:noctalia-dev/noctalia/cachix";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
     };
-
-    noctalia.url = "github:noctalia-dev/noctalia/cachix";
-    umbriel.url = "github:noctalia-dev/umbriel/cachix";
+    umbriel = {
+      url = "github:noctalia-dev/umbriel/cachix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     flake-parts = {
       url = "github:hercules-ci/flake-parts";

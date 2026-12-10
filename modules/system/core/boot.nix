@@ -27,11 +27,11 @@ _: {
       loader = {
         systemd-boot = {
           enable = true;
-          configurationLimit = 10;
+          configurationLimit = 5;
           editor = false;
         };
         efi.canTouchEfiVariables = true;
-        timeout = 5;
+        timeout = 2;
       };
 
       kernelModules = ["tcp_bbr"];

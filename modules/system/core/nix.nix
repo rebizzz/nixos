@@ -22,11 +22,14 @@
         experimental-features = ["nix-command" "flakes"];
         warn-dirty = true;
 
-        max-jobs = "auto";
-        cores = 0;
+        max-jobs = 2;
+        cores = 2;
 
-        keep-outputs = false;
-        keep-derivations = false;
+        keep-outputs = true;
+        keep-derivations = true;
+
+        auto-optimise-store = true;
+        http-connections = 50;
 
         builders-use-substitutes = true;
         download-buffer-size = 268435456;
@@ -54,15 +57,10 @@
         max-free = 26843545600;
       };
 
-      optimise = {
-        automatic = true;
-        dates = ["weekly"];
-      };
-
       gc = {
         automatic = true;
-        dates = "daily";
-        options = "--delete-older-than 7d";
+        dates = "weekly";
+        options = "--delete-older-than 30d";
       };
 
       daemonCPUSchedPolicy = "batch";
