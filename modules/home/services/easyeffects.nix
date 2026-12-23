@@ -22,17 +22,22 @@ _: {
           processAllOutputs = false;
           outputAutoloadingUsesFallback = true;
           outputAutoloadingFallbackPreset = "Nothing";
+          inputAutoloadingUsesFallback = true;
+          inputAutoloadingFallbackPreset = "Nothing";
           resetBypassOnDeviceChange = true;
         };
         StreamOutputs = {
           useDefaultOutputDevice = true;
+        };
+        StreamInputs = {
+          useDefaultInputDevice = true;
         };
       };
     };
 
     home.activation.easyeffectsPresets = lib.hm.dag.entryAfter ["writeBoundary"] ''
       eeData="${dataDir}"
-      run ${pkgs.coreutils}/bin/mkdir -p "$eeData/output" "$eeData/irs" "$eeData/autoload/output"
+      run ${pkgs.coreutils}/bin/mkdir -p "$eeData/output" "$eeData/input" "$eeData/irs" "$eeData/autoload/output" "$eeData/autoload/input"
 
       seed_dir() {
         local src="$1"
@@ -47,8 +52,10 @@ _: {
       }
 
       seed_dir "${presetsDir}/output" "$eeData/output"
+      seed_dir "${presetsDir}/input" "$eeData/input"
       seed_dir "${presetsDir}/irs" "$eeData/irs"
       seed_dir "${presetsDir}/autoload/output" "$eeData/autoload/output"
+      seed_dir "${presetsDir}/autoload/input" "$eeData/autoload/input"
     '';
   };
 }
