@@ -34,24 +34,9 @@ _: {
       monospace-font-name = "JetBrainsMono Nerd Font Mono 11";
     };
 
-    qt = {
-      enable = true;
-      platformTheme = {
-        name = "kde";
-        package = [
-          pkgs.kdePackages.kio
-          pkgs.kdePackages.plasma-integration
-        ];
-      };
-      style.name = "breeze";
-      kde.settings.kdeglobals = {
-        General = {
-          ColorScheme = "BreezeDark";
-          Name = "BreezeDark";
-          widgetStyle = "Breeze";
-        };
-        Icons.Theme = "MoreWaita";
-      };
-    };
+    xdg.configFile."kdeglobals".source = "${pkgs.kdePackages.breeze}/share/color-schemes/BreezeDark.colors";
+
+    home.sessionVariables.QT_QPA_PLATFORMTHEME = "xdgdesktopportal";
+    systemd.user.sessionVariables.QT_QPA_PLATFORMTHEME = "xdgdesktopportal";
   };
 }
