@@ -1,11 +1,9 @@
-{inputs, ...}: {
+_: {
   flake.modules.nixos.desktop = {
     pkgs,
     config,
     ...
   }: {
-    imports = [inputs.umbriel.nixosModules.default];
-
     programs = {
       umbriel = {
         enable = true;

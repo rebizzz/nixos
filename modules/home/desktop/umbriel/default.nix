@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  flake.modules.homeManager.umbriel = {
+  flake.modules.homeManager.umbriel = {pkgs, ...}: {
     imports = [
       inputs.umbriel.homeModules.default
       ./_general.nix
@@ -14,6 +14,7 @@
 
     programs.umbriel = {
       enable = true;
+      package = pkgs.umbriel;
     };
   };
 }

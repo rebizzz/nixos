@@ -1,8 +1,8 @@
 # Home Manager Modules
 
-Home Manager configuration for `laptop`. One module per file, self-registering as
+Home Manager configuration for `V15`. One module per file, self-registering as
 `flake.modules.homeManager.<name>`, aggregated by `default.nix` into
-`flake.modules.homeManager.default`, the one module `laptop/default.nix` hands to home-manager.
+`flake.modules.homeManager.default`, the one module `hosts/V15/default.nix` hands to home-manager.
 
 ## Current Structure
 

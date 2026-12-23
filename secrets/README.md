@@ -21,13 +21,13 @@ Passwords are not stored in plaintext:
    cd ~/opt/nixos
    sops secrets/secrets.yaml
    ```
-3. Replace `user_password_laptop` with the new hash.
+3. Replace `user_password_V15` with the new hash.
 4. Rebuild the system:
    ```bash
-   sudo nixos-rebuild switch --flake .#laptop
+   sudo nixos-rebuild switch --flake .#V15
    ```
 
-`root` has no password (`hashedPassword = "!"` in `modules/system/core/user.nix`). Use `sudo` via
+`root` has no password (`hashedPassword = "!"` in `modules/nixos/core/user.nix`). Use `sudo` via
 the `wheel` group instead.
 
 ## Editing Secrets

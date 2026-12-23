@@ -1,5 +1,5 @@
 {
-  description = "NixOS - Laptop (Umbriel + Noctalia)";
+  description = "NixOS - V15 (Umbriel + Noctalia)";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -26,10 +26,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    noctalia = {
-      url = "github:noctalia-dev/noctalia/cachix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     umbriel = {
       url = "github:noctalia-dev/umbriel/cachix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -45,6 +41,10 @@
   outputs = inputs:
     inputs.flake-parts.lib.mkFlake {inherit inputs;}
     {
-      imports = [(inputs.import-tree ./modules)];
+      imports = [
+        (inputs.import-tree ./flake)
+        (inputs.import-tree ./hosts)
+        (inputs.import-tree ./modules)
+      ];
     };
 }

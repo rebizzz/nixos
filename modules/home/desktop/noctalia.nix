@@ -1,10 +1,5 @@
 _: {
-  flake.modules.homeManager.noctalia = {
-    config,
-    pkgs,
-    inputs,
-    ...
-  }: let
+  flake.modules.homeManager.noctalia = {config, ...}: let
     homeDir = config.home.homeDirectory;
     screenshotsDir = "${homeDir}/Pictures/Screenshots";
     wallpapersDir = "${homeDir}/Pictures/Wallpapers";
@@ -13,7 +8,6 @@ _: {
   in {
     programs.noctalia = {
       enable = true;
-      package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
       systemd.enable = true;
 
       settings = {
@@ -42,6 +36,7 @@ _: {
 
         shell = {
           polkit_agent = true;
+          greeter_sync.auto_sync = true;
           telemetry_enabled = true;
           screen_time_enabled = true;
           settings_show_advanced = false;

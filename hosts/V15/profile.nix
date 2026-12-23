@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  flake.modules.nixos.laptop-profile = {
+  flake.modules.nixos.V15-profile = {
     imports = with inputs.self.modules.nixos; [
       base
       boot

@@ -5,7 +5,7 @@ _: {
     pkgs,
     ...
   }: let
-    presetsDir = ../../hosts/laptop/presets;
+    presetsDir = ../../../hosts/V15/presets;
     dataDir = "${config.xdg.dataHome}/easyeffects";
   in {
     services.easyeffects = {
