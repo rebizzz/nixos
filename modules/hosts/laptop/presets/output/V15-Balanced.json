@@ -13,6 +13,7 @@
         "plugins_order": [
             "convolver#0",
             "equalizer#0",
+            "loudness#0",
             "autogain#0",
             "multiband_compressor#1",
             "limiter#0"
@@ -22,7 +23,7 @@
             "input-gain": 0.0,
             "output-gain": -1.2,
             "mode": "IIR",
-            "num-bands": 2,
+            "num-bands": 3,
             "split-channels": true,
             "left": {
                 "band0": {
@@ -45,6 +46,17 @@
                     "slope": "x1",
                     "solo": false,
                     "type": "Hi-pass",
+                    "width": 4.0
+                },
+                "band2": {
+                    "frequency": 350.0,
+                    "gain": -1.0,
+                    "mode": "RLC (BT)",
+                    "mute": false,
+                    "q": 1.2,
+                    "slope": "x1",
+                    "solo": false,
+                    "type": "Bell",
                     "width": 4.0
                 }
             },
@@ -70,6 +82,17 @@
                     "solo": false,
                     "type": "Hi-pass",
                     "width": 4.0
+                },
+                "band2": {
+                    "frequency": 350.0,
+                    "gain": -1.0,
+                    "mode": "RLC (BT)",
+                    "mute": false,
+                    "q": 1.2,
+                    "slope": "x1",
+                    "solo": false,
+                    "type": "Bell",
+                    "width": 4.0
                 }
             }
         },
@@ -77,10 +100,10 @@
             "bypass": false,
             "input-gain": 0.0,
             "output-gain": 0.0,
-            "maximum-history": 10,
+            "maximum-history": 12,
             "reference": "Geometric Mean (MSI)",
             "silence-threshold": -50.0,
-            "target": -20.0
+            "target": -19.0
         },
         "multiband_compressor#1": {
             "bypass": false,
@@ -334,6 +357,19 @@
             "alr-knee": 6.0,
             "alr-knee-smooth": -5.0,
             "sidechain-preamp": 0.0
+        },
+        "loudness#0": {
+            "bypass": false,
+            "input-gain": 0.0,
+            "output-gain": 0.0,
+            "mode": "IIR",
+            "fft": "4096",
+            "iir-approximation": "Normal",
+            "std": "ISO226-2023",
+            "volume": -8.0,
+            "compensate": true,
+            "clipping": false,
+            "clipping-range": 6.0
         }
     }
 }

@@ -15,6 +15,8 @@
             "stereo_tools#0",
             "convolver#0",
             "equalizer#0",
+            "exciter#0",
+            "loudness#0",
             "autogain#0",
             "multiband_compressor#1",
             "limiter#0"
@@ -24,7 +26,7 @@
             "input-gain": 0.0,
             "output-gain": -1.2,
             "mode": "IIR",
-            "num-bands": 2,
+            "num-bands": 4,
             "split-channels": true,
             "left": {
                 "band0": {
@@ -47,6 +49,28 @@
                     "slope": "x1",
                     "solo": false,
                     "type": "Hi-pass",
+                    "width": 4.0
+                },
+                "band2": {
+                    "frequency": 350.0,
+                    "gain": -1.5,
+                    "mode": "RLC (BT)",
+                    "mute": false,
+                    "q": 1.2,
+                    "slope": "x1",
+                    "solo": false,
+                    "type": "Bell",
+                    "width": 4.0
+                },
+                "band3": {
+                    "frequency": 10000.0,
+                    "gain": 1.5,
+                    "mode": "RLC (BT)",
+                    "mute": false,
+                    "q": 0.7,
+                    "slope": "x1",
+                    "solo": false,
+                    "type": "Hi-shelf",
                     "width": 4.0
                 }
             },
@@ -72,6 +96,28 @@
                     "solo": false,
                     "type": "Hi-pass",
                     "width": 4.0
+                },
+                "band2": {
+                    "frequency": 350.0,
+                    "gain": -1.5,
+                    "mode": "RLC (BT)",
+                    "mute": false,
+                    "q": 1.2,
+                    "slope": "x1",
+                    "solo": false,
+                    "type": "Bell",
+                    "width": 4.0
+                },
+                "band3": {
+                    "frequency": 10000.0,
+                    "gain": 1.5,
+                    "mode": "RLC (BT)",
+                    "mute": false,
+                    "q": 0.7,
+                    "slope": "x1",
+                    "solo": false,
+                    "type": "Hi-shelf",
+                    "width": 4.0
                 }
             }
         },
@@ -79,10 +125,10 @@
             "bypass": false,
             "input-gain": 0.0,
             "output-gain": 0.0,
-            "maximum-history": 10,
+            "maximum-history": 12,
             "reference": "Geometric Mean (MSI)",
             "silence-threshold": -50.0,
-            "target": -20.0
+            "target": -18.5
         },
         "multiband_compressor#1": {
             "bypass": false,
@@ -341,14 +387,38 @@
             "bypass": false,
             "amount": 3.5,
             "harmonics": 6.5,
-            "scope": 160.0,
-            "floor": 115.0,
+            "scope": 165.0,
+            "floor": 60.0,
             "floor-active": true,
             "blend": 0.0
         },
         "stereo_tools#0": {
             "bypass": false,
             "stereo-base": 0.05
+        },
+        "exciter#0": {
+            "bypass": false,
+            "input-gain": 0.0,
+            "output-gain": 0.0,
+            "amount": 1.5,
+            "harmonics": 6.0,
+            "scope": 6000.0,
+            "ceil": 16000.0,
+            "ceil-active": true,
+            "blend": 0.0
+        },
+        "loudness#0": {
+            "bypass": false,
+            "input-gain": 0.0,
+            "output-gain": 0.0,
+            "mode": "IIR",
+            "fft": "4096",
+            "iir-approximation": "Normal",
+            "std": "ISO226-2023",
+            "volume": -10.0,
+            "compensate": true,
+            "clipping": false,
+            "clipping-range": 6.0
         }
     }
 }

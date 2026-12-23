@@ -23,7 +23,7 @@
             "input-gain": 0.0,
             "output-gain": -1.2,
             "mode": "IIR",
-            "num-bands": 2,
+            "num-bands": 4,
             "split-channels": true,
             "left": {
                 "band0": {
@@ -46,6 +46,28 @@
                     "slope": "x1",
                     "solo": false,
                     "type": "Hi-pass",
+                    "width": 4.0
+                },
+                "band2": {
+                    "frequency": 350.0,
+                    "gain": -1.5,
+                    "mode": "RLC (BT)",
+                    "mute": false,
+                    "q": 1.2,
+                    "slope": "x1",
+                    "solo": false,
+                    "type": "Bell",
+                    "width": 4.0
+                },
+                "band3": {
+                    "frequency": 4500.0,
+                    "gain": 1.5,
+                    "mode": "RLC (BT)",
+                    "mute": false,
+                    "q": 1.2,
+                    "slope": "x1",
+                    "solo": false,
+                    "type": "Bell",
                     "width": 4.0
                 }
             },
@@ -71,6 +93,28 @@
                     "solo": false,
                     "type": "Hi-pass",
                     "width": 4.0
+                },
+                "band2": {
+                    "frequency": 350.0,
+                    "gain": -1.5,
+                    "mode": "RLC (BT)",
+                    "mute": false,
+                    "q": 1.2,
+                    "slope": "x1",
+                    "solo": false,
+                    "type": "Bell",
+                    "width": 4.0
+                },
+                "band3": {
+                    "frequency": 4500.0,
+                    "gain": 1.5,
+                    "mode": "RLC (BT)",
+                    "mute": false,
+                    "q": 1.2,
+                    "slope": "x1",
+                    "solo": false,
+                    "type": "Bell",
+                    "width": 4.0
                 }
             }
         },
@@ -81,7 +125,7 @@
             "maximum-history": 10,
             "reference": "Geometric Mean (MSI)",
             "silence-threshold": -50.0,
-            "target": -20.0
+            "target": -19.0
         },
         "multiband_compressor#1": {
             "bypass": false,
