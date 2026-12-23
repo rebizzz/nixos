@@ -13,7 +13,7 @@ _: {
           "--prefer"
           "^(\\.Discord-wrappe|Discord|equibop|chromium|brave|electron)$"
           "--avoid"
-          "^(systemd|umbriel|\\.umbriel-wrappe|noctalia|\\.noctalia-wrapp|kitty|\\.kitty-wrapped|fish|pipewire|dbus-broker|oo7-daemon)$"
+          "^(systemd|umbriel|\\.umbriel-wrappe|noctalia|\\.noctalia-wrapp|kitty|\\.kitty-wrapped|fish|pipewire|easyeffects|\\.easyeffects-wr|dbus-broker|oo7-daemon)$"
         ];
       };
 
