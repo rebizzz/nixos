@@ -12,11 +12,13 @@ _: {
       enable = true;
 
       settings = {
+        Style = {
+          forceBreezeTheme = true;
+        };
         Window = {
           enableServiceMode = true;
           noWindowAfterStarting = true;
           showTrayIcon = true;
-          forceBreezeTheme = true;
           processAllOutputs = false;
           outputAutoloadingUsesFallback = true;
           outputAutoloadingFallbackPreset = "Nothing";
