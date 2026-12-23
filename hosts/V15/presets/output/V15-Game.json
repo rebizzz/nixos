@@ -14,7 +14,6 @@
             "stereo_tools#0",
             "convolver#0",
             "equalizer#0",
-            "autogain#0",
             "multiband_compressor#1",
             "limiter#0"
         ],
@@ -24,14 +23,14 @@
             "output-gain": -1.2,
             "mode": "IIR",
             "num-bands": 4,
-            "split-channels": true,
+            "split-channels": false,
             "left": {
                 "band0": {
                     "frequency": 2100.0,
-                    "gain": 6.0,
+                    "gain": 4.8,
                     "mode": "RLC (BT)",
                     "mute": false,
-                    "q": 10.0,
+                    "q": 7.0,
                     "slope": "x1",
                     "solo": false,
                     "type": "Bell",
@@ -74,10 +73,10 @@
             "right": {
                 "band0": {
                     "frequency": 2100.0,
-                    "gain": 6.0,
+                    "gain": 4.8,
                     "mode": "RLC (BT)",
                     "mute": false,
-                    "q": 10.0,
+                    "q": 7.0,
                     "slope": "x1",
                     "solo": false,
                     "type": "Bell",
@@ -117,15 +116,6 @@
                     "width": 4.0
                 }
             }
-        },
-        "autogain#0": {
-            "bypass": false,
-            "input-gain": 0.0,
-            "output-gain": 0.0,
-            "maximum-history": 10,
-            "reference": "Geometric Mean (MSI)",
-            "silence-threshold": -50.0,
-            "target": -19.0
         },
         "multiband_compressor#1": {
             "bypass": false,
@@ -367,9 +357,9 @@
             "oversampling": "Half x2/16 bit",
             "dithering": "None",
             "sidechain-type": "Internal",
-            "lookahead": 5.0,
-            "attack": 2.0,
-            "release": 10.0,
+            "lookahead": 2.0,
+            "attack": 1.0,
+            "release": 4.0,
             "threshold": -1.0,
             "gain-boost": false,
             "stereo-link": 100.0,
