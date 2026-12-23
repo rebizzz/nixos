@@ -9,106 +9,63 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
-<p align="center">
-  <em>"Since I have unlimited time, I thought I could get to know you slowly."</em>, Frieren
-</p>
+Personal NixOS & Home Manager flake built around [flake-parts][flake-parts] and [import-tree][import-tree]. Ephemeral `tmpfs` root wiped on every boot via `preservation`, secrets handled with `sops-nix` + `age`, and partitioning managed declaratively with `disko`.
 
-`V15` ("Frieren", codenamed after the steadiest of Frieren's travelers) is a NixOS desktop with
-[Umbriel][Umbriel] + [Noctalia][Noctalia] on a `tmpfs` root wiped every reboot. See
-[hosts](hosts/README.md) for details.
+> [!WARNING]
+> This repo is tailored to my hardware (`_disko.nix`, `_hardware.nix`, `age`-encrypted `secrets/`). Borrow whatever modules you want, don't flash it verbatim.
 
-> :red_circle: **IMPORTANT**: **Don't deploy this flake directly on your own machine, it will not
-> succeed.** It contains my hardware configuration (disk layout, LUKS device paths, `hostId`s) and
-> its secrets are encrypted to my personal `age` key. Use it as a reference for your own config,
-> not a drop-in install.
+## Layout
 
-## Components
+```text
+flake/     flake-parts wiring (formatter, devShell, VM checks)
+hosts/     per-machine entrypoints and hardware/disk configs (hosts/V15/)
+modules/   reusable NixOS (nixos/) and Home Manager (home/) modules
+secrets/   sops-nix encrypted secrets
+assets/    wallpapers and user avatar
+```
 
-| Category | Choice |
+Files starting with `_` are ignored by `import-tree` and imported explicitly where needed.
+
+## Stack
+
+| Part | Setup |
 | --- | --- |
 | **Compositor** | [Umbriel][Umbriel] |
-| **Shell / Bar** | [Noctalia][Noctalia] |
-| **Display Manager** | [noctalia-greeter][noctalia-greeter] |
-| **Terminal** | [kitty][kitty] + [Fish][Fish] (`zoxide`, `eza`, `bat`, `ripgrep`) |
-| **Browser** | Brave Origin, debloated and locked down via policy |
-| **Filesystem** | Btrfs + LUKS + LVM |
+| **Shell / Bar** | [Noctalia][Noctalia] + [noctalia-greeter][noctalia-greeter] |
+| **Terminal** | [kitty][kitty] + [Fish][Fish] |
+| **Audio** | PipeWire + EasyEffects (`presets/` per host) |
+| **Browser** | Brave Origin (policy-locked) |
+| **Storage** | `tmpfs` root + `preservation` over LUKS / LVM / Btrfs |
 | **Secrets** | [sops-nix][sops-nix] + `age` |
 | **Containers** | Podman |
-| **Modules** | dendritic pattern via [flake-parts][flake-parts] + [import-tree][import-tree] |
 
-## Directory Structure
-
-```
-.
-├── flake.nix    # Flake entrypoint (flake-parts + import-tree)
-├── Justfile     # just --list for build/lint/deploy shortcuts
-├── assets/      # Wallpapers and avatar image
-├── secrets/     # sops-nix encrypted secrets, shared across hosts
-├── flake/       # flake-parts wiring: devShell, checks
-├── hosts/       # One directory per machine (V15/)
-└── modules/     # see modules/README.md
-    ├── nixos/   # NixOS modules (boot, hardware, services)
-    └── home/    # Home Manager modules, desktop hosts
-```
-
-Files prefixed with `_` (e.g. `_disko.nix`, `_hardware.nix`) are plain data/host
-modules. `import-tree` otherwise treats every `.nix` file under `flake/`, `hosts/`, and `modules/`
-as a flake-parts module, so these are deliberately excluded from that auto-discovery and wired in
-explicitly instead. Each host also lists the exact set of modules it uses, see
-[hosts](hosts/README.md) for why that's explicit rather than automatic.
-
-## Installing V15
-
-1. Boot the NixOS installer and connect to Wi-Fi (`iwctl`).
-2. Clone the repo:
-   ```bash
-   nix-shell -p git -- git clone https://github.com/rebizzz/nixos /tmp/nixos
-   cd /tmp/nixos
-   ```
-3. Partition with Disko:
-   ```bash
-   sudo nix run github:nix-community/disko/latest -- --mode disko --flake .#V15
-   ```
-4. Copy the backup `age` key:
-   ```bash
-   sudo mkdir -p /mnt/persistent/etc/sops/age
-   sudo cp /path/to/keys.txt /mnt/persistent/etc/sops/age/keys.txt
-   sudo chmod 600 /mnt/persistent/etc/sops/age/keys.txt
-   ```
-5. Install and reboot:
-   ```bash
-   sudo nixos-install --flake .#V15 --no-root-passwd
-   sudo reboot
-   ```
-
-Day to day: `just switch`.
-
-For a from-scratch install, see [hosts/README.md](hosts/README.md). For how
-secrets are managed, see [secrets/README.md](secrets/README.md).
-
-## Development
-
-[direnv][direnv] is enabled. Approve it once with `direnv allow`, and from then on `cd`-ing into
-the repo loads `sops`, `age`, and `just` automatically, no `nix develop` needed. The `Justfile`
-wraps formatting, linting, and switching:
+## Install
 
 ```bash
-just fmt      # alejandra
-just check    # nix flake check --no-build
-just update   # nix flake update
-just gc       # garbage collect old generations, system and user
+# 1. Boot the NixOS ISO, connect to Wi-Fi, clone this repo
+git clone https://github.com/rebizzz/nixos /tmp/nixos && cd /tmp/nixos
+
+# 2. Partition & format disks (replace <host>, e.g. V15)
+sudo nix run github:nix-community/disko/latest -- --mode disko --flake .#<host>
+
+# 3. Restore the age key for sops-nix
+sudo install -Dm600 /path/to/keys.txt /mnt/persistent/etc/sops/age/keys.txt
+
+# 4. Install & reboot
+sudo nixos-install --flake .#<host> --no-root-passwd && sudo reboot
 ```
 
-Run `just --list` to see every recipe.
+Day to day (`direnv` loads `sops`, `age`, `just`):
 
----
+```bash
+just switch   # nh os switch .
+just check    # nix flake check --no-build
+just fmt      # alejandra
+just update   # nix flake update
+just gc       # collect generations > 30d
+```
 
-## References
-
-- [mightyiam/dendritic][dendritic]
-- [NixOS & Flakes Book](https://nixos-and-flakes.thiscute.world/)
-
-[MIT licensed](LICENSE).
+[MIT](LICENSE) — built on [dendritic][dendritic] & [NixOS & Flakes Book](https://nixos-and-flakes.thiscute.world/).
 
 [Umbriel]: https://github.com/noctalia-dev/umbriel
 [Noctalia]: https://github.com/noctalia-dev/noctalia
@@ -118,5 +75,4 @@ Run `just --list` to see every recipe.
 [sops-nix]: https://github.com/Mic92/sops-nix
 [flake-parts]: https://flake.parts/
 [import-tree]: https://github.com/vic/import-tree
-[direnv]: https://direnv.net/
 [dendritic]: https://github.com/mightyiam/dendritic
