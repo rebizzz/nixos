@@ -16,6 +16,7 @@ _: {
           enableServiceMode = true;
           noWindowAfterStarting = true;
           showTrayIcon = true;
+          forceBreezeTheme = true;
           processAllOutputs = false;
           outputAutoloadingUsesFallback = true;
           outputAutoloadingFallbackPreset = "Nothing";

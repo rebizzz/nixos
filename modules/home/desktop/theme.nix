@@ -33,5 +33,25 @@ _: {
       document-font-name = "Inter 11";
       monospace-font-name = "JetBrainsMono Nerd Font Mono 11";
     };
+
+    qt = {
+      enable = true;
+      platformTheme = {
+        name = "kde";
+        package = [
+          pkgs.kdePackages.kio
+          pkgs.kdePackages.plasma-integration
+        ];
+      };
+      style.name = "breeze";
+      kde.settings.kdeglobals = {
+        General = {
+          ColorScheme = "BreezeDark";
+          Name = "BreezeDark";
+          widgetStyle = "Breeze";
+        };
+        Icons.Theme = "MoreWaita";
+      };
+    };
   };
 }
