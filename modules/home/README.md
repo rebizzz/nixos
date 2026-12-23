@@ -1,22 +1,10 @@
 # Home Manager Modules
 
-Home Manager configuration for `V15`. One module per file, self-registering as
-`flake.modules.homeManager.<name>`, aggregated by `default.nix` into
-`flake.modules.homeManager.default`, the one module `hosts/V15/default.nix` hands to home-manager.
+User-level modules registering `flake.modules.homeManager.<name>`, bundled into `flake.modules.homeManager.default` by [default.nix](default.nix).
 
-## Current Structure
+- `apps/` — brave, discord, git, micro, aria2, flatpak, prismlauncher
+- `desktop/` — Umbriel, Noctalia, GTK/Qt theme, XDG MIME defaults
+- `services/` — EasyEffects (`V15` presets & autoload)
+- `terminal/` — fish, kitty
 
-```
-home/
-├── default.nix   # aggregates everything below into one module
-├── apps/         # per-application configs (brave, discord, git, micro)
-├── desktop/      # Umbriel, Noctalia, mime associations, gtk/qt theme
-├── terminal/     # fish, kitty
-└── services/     # user-level services (sound effects)
-```
-
-## Adding a Module
-
-Drop a new `.nix` file anywhere under here with `flake.modules.homeManager.<name> = { ... }: { ... };`
-and add it to the `imports` list in `default.nix`, unlike the NixOS side, home-manager modules
-aren't picked up by a per-host explicit list, `default.nix` here is the only place that matters.
+Add new modules under any subfolder and append `inputs.self.modules.homeManager.<name>` to `default.nix`.
