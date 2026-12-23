@@ -42,7 +42,7 @@ _: {
         BraveGlobalPrivacyControlEnabled = true;
         BraveTrackingQueryParametersFilteringEnabled = true;
         BraveReduceLanguageEnabled = true;
-        DefaultBraveFingerprintingV2Setting = 3;
+        DefaultBraveFingerprintingV2Setting = 2; # 2 = Standard (3 = Strict breaks media device enumeration)
         DefaultBraveAdblockSetting = 2;
         DefaultBraveHttpsUpgradeSetting = 2;
         DefaultBraveReferrersSetting = 2;
@@ -63,7 +63,7 @@ _: {
 
         # Privacy, Security & Network Hardening
         SafeBrowsingProtectionLevel = 0;
-        RemoteDebuggingAllowed = false;
+        RemoteDebuggingAllowed = true;
         WebRtcIPHandling = "default_public_interface_only";
         WebRtcEventLogCollectionAllowed = false;
         EncryptedClientHelloEnabled = true;
@@ -89,7 +89,7 @@ _: {
         DefaultGeolocationSetting = 2;
         DefaultSensorsSetting = 2;
         DefaultSerialGuardSetting = 2;
-        DefaultWebUsbGuardSetting = 2;
+        DefaultWebUsbGuardSetting = 3; # 3 = Ask when a site requests WebUSB access
         DefaultWebBluetoothGuardSetting = 2;
         DefaultWebHidGuardSetting = 2;
         DefaultFileSystemReadGuardSetting = 2;

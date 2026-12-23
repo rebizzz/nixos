@@ -6,7 +6,7 @@ _: {
       age.keyFile = "/persistent/etc/sops/age/keys.txt";
 
       secrets = {
-        user_password_laptop.neededForUsers = true;
+        user_password_V15.neededForUsers = true;
         wifi_psk = {};
         nextdns_profile_id = {};
       };

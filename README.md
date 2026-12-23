@@ -13,9 +13,9 @@
   <em>"Since I have unlimited time, I thought I could get to know you slowly."</em>, Frieren
 </p>
 
-`laptop` ("Frieren", codenamed after the steadiest of Frieren's travelers) is a NixOS desktop with
+`V15` ("Frieren", codenamed after the steadiest of Frieren's travelers) is a NixOS desktop with
 [Umbriel][Umbriel] + [Noctalia][Noctalia] on a `tmpfs` root wiped every reboot. See
-[modules/hosts](modules/hosts/README.md) for details.
+[hosts](hosts/README.md) for details.
 
 > :red_circle: **IMPORTANT**: **Don't deploy this flake directly on your own machine, it will not
 > succeed.** It contains my hardware configuration (disk layout, LUKS device paths, `hostId`s) and
@@ -44,20 +44,20 @@
 ├── Justfile     # just --list for build/lint/deploy shortcuts
 ├── assets/      # Wallpapers and avatar image
 ├── secrets/     # sops-nix encrypted secrets, shared across hosts
+├── flake/       # flake-parts wiring: devShell, checks
+├── hosts/       # One directory per machine (V15/)
 └── modules/     # see modules/README.md
-    ├── flake/   # flake-parts wiring: devShell
-    ├── hosts/   # One directory per machine
-    ├── system/  # NixOS modules (boot, hardware, services)
-    └── home/    # Home Manager modules, laptop only
+    ├── nixos/   # NixOS modules (boot, hardware, services)
+    └── home/    # Home Manager modules, desktop hosts
 ```
 
-Files prefixed with `_` (e.g. `_host.nix`, `_disko.nix`, `_hardware.nix`) are plain data/host
-modules. `import-tree` otherwise treats every `.nix` file under `modules/` as a flake-parts module,
-so these are deliberately excluded from that auto-discovery and wired in explicitly instead. Each
-host also lists the exact set of modules it uses, see [modules/hosts](modules/hosts/README.md) for
-why that's explicit rather than automatic.
+Files prefixed with `_` (e.g. `_disko.nix`, `_hardware.nix`) are plain data/host
+modules. `import-tree` otherwise treats every `.nix` file under `flake/`, `hosts/`, and `modules/`
+as a flake-parts module, so these are deliberately excluded from that auto-discovery and wired in
+explicitly instead. Each host also lists the exact set of modules it uses, see
+[hosts](hosts/README.md) for why that's explicit rather than automatic.
 
-## Installing the Laptop
+## Installing V15
 
 1. Boot the NixOS installer and connect to Wi-Fi (`iwctl`).
 2. Clone the repo:
@@ -67,7 +67,7 @@ why that's explicit rather than automatic.
    ```
 3. Partition with Disko:
    ```bash
-   sudo nix run github:nix-community/disko/latest -- --mode disko --flake .#laptop
+   sudo nix run github:nix-community/disko/latest -- --mode disko --flake .#V15
    ```
 4. Copy the backup `age` key:
    ```bash
@@ -77,13 +77,13 @@ why that's explicit rather than automatic.
    ```
 5. Install and reboot:
    ```bash
-   sudo nixos-install --flake .#laptop --no-root-passwd
+   sudo nixos-install --flake .#V15 --no-root-passwd
    sudo reboot
    ```
 
 Day to day: `just switch`.
 
-For a from-scratch install, see [modules/hosts/README.md](modules/hosts/README.md). For how
+For a from-scratch install, see [hosts/README.md](hosts/README.md). For how
 secrets are managed, see [secrets/README.md](secrets/README.md).
 
 ## Development
@@ -94,7 +94,7 @@ wraps formatting, linting, and switching:
 
 ```bash
 just fmt      # alejandra
-just lint     # deadnix + statix + nix flake check
+just check    # nix flake check --no-build
 just update   # nix flake update
 just gc       # garbage collect old generations, system and user
 ```

@@ -17,4 +17,4 @@ jobs:
 
       - run: nix flake check --no-build
 
-      - run: nix build .#checks.x86_64-linux.laptop-boots -L
+      - run: nix build .#checks.x86_64-linux.V15-boots -L

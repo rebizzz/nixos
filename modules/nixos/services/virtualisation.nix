@@ -5,7 +5,6 @@ _: {
     ...
   }: {
     environment.systemPackages = [
-      pkgs.virt-viewer
       pkgs.swtpm
     ];
 

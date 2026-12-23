@@ -2,6 +2,7 @@ _: {
   programs.umbriel.settings.output = {
     "eDP-1" = {
       vrr = "disabled";
+      direct_scanout = false;
       workspaces = "dynamic";
     };
     "DP-1" = {

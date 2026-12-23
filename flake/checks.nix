@@ -1,7 +1,7 @@
 {inputs, ...}: {
   perSystem = {pkgs, ...}: {
-    checks.laptop-boots = pkgs.testers.runNixOSTest {
-      name = "laptop-boots";
+    checks.V15-boots = pkgs.testers.runNixOSTest {
+      name = "V15-boots";
       nodes.machine = {
         imports = with inputs.self.modules.nixos; [
           user
