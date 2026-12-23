@@ -324,7 +324,7 @@
             "sidechain-type": "Internal",
             "lookahead": 1.0,
             "attack": 1.0,
-            "release": 25.0,
+            "release": 20.0,
             "threshold": -1.0,
             "gain-boost": false,
             "stereo-link": 100.0,
