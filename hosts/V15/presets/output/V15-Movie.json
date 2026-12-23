@@ -26,14 +26,14 @@
             "output-gain": -1.2,
             "mode": "IIR",
             "num-bands": 5,
-            "split-channels": true,
+            "split-channels": false,
             "left": {
                 "band0": {
                     "frequency": 2100.0,
-                    "gain": 6.0,
+                    "gain": 4.5,
                     "mode": "RLC (BT)",
                     "mute": false,
-                    "q": 10.0,
+                    "q": 6.5,
                     "slope": "x1",
                     "solo": false,
                     "type": "Bell",
@@ -87,10 +87,10 @@
             "right": {
                 "band0": {
                     "frequency": 2100.0,
-                    "gain": 6.0,
+                    "gain": 4.5,
                     "mode": "RLC (BT)",
                     "mute": false,
-                    "q": 10.0,
+                    "q": 6.5,
                     "slope": "x1",
                     "solo": false,
                     "type": "Bell",
@@ -293,8 +293,8 @@
                 "sidechain-custom-highcut-filter": false,
                 "sidechain-lowcut-frequency": 10.0,
                 "sidechain-highcut-frequency": 20000.0,
-                "boost-threshold": -62.0,
-                "boost-amount": 3.0,
+                "boost-threshold": -60.0,
+                "boost-amount": 0.0,
                 "enable-band": true,
                 "split-frequency": 392.2
             },
@@ -321,8 +321,8 @@
                 "sidechain-custom-highcut-filter": false,
                 "sidechain-lowcut-frequency": 10.0,
                 "sidechain-highcut-frequency": 20000.0,
-                "boost-threshold": -62.0,
-                "boost-amount": 3.0,
+                "boost-threshold": -60.0,
+                "boost-amount": 0.0,
                 "enable-band": true,
                 "split-frequency": 932.8
             },
@@ -349,8 +349,8 @@
                 "sidechain-custom-highcut-filter": false,
                 "sidechain-lowcut-frequency": 10.0,
                 "sidechain-highcut-frequency": 20000.0,
-                "boost-threshold": -62.0,
-                "boost-amount": 3.0,
+                "boost-threshold": -60.0,
+                "boost-amount": 0.0,
                 "enable-band": true,
                 "split-frequency": 1163.5
             },

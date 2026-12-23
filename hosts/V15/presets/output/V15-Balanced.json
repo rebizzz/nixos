@@ -12,9 +12,9 @@
         },
         "plugins_order": [
             "convolver#0",
-            "equalizer#0",
-            "loudness#0",
             "autogain#0",
+            "loudness#0",
+            "equalizer#0",
             "multiband_compressor#1",
             "limiter#0"
         ],
@@ -24,14 +24,14 @@
             "output-gain": -1.2,
             "mode": "IIR",
             "num-bands": 3,
-            "split-channels": true,
+            "split-channels": false,
             "left": {
                 "band0": {
                     "frequency": 2100.0,
-                    "gain": 6.0,
+                    "gain": 4.8,
                     "mode": "RLC (BT)",
                     "mute": false,
-                    "q": 10.0,
+                    "q": 7.0,
                     "slope": "x1",
                     "solo": false,
                     "type": "Bell",
@@ -63,10 +63,10 @@
             "right": {
                 "band0": {
                     "frequency": 2100.0,
-                    "gain": 6.0,
+                    "gain": 4.8,
                     "mode": "RLC (BT)",
                     "mute": false,
-                    "q": 10.0,
+                    "q": 7.0,
                     "slope": "x1",
                     "solo": false,
                     "type": "Bell",
