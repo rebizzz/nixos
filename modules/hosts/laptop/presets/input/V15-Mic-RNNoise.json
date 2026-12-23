@@ -2,7 +2,7 @@
     "input": {
         "blocklist": [],
         "compressor#0": {
-            "attack": 10.0,
+            "attack": 12.0,
             "boost-amount": 0.0,
             "boost-threshold": -60.0,
             "bypass": false,
@@ -13,11 +13,11 @@
             "knee": -6.0,
             "lpf-frequency": 16000.0,
             "lpf-mode": "Off",
-            "makeup": 5.5,
+            "makeup": 5.0,
             "mode": "Downward",
             "output-gain": 0.0,
-            "ratio": 2.8,
-            "release": 150.0,
+            "ratio": 2.6,
+            "release": 160.0,
             "release-threshold": -80.01,
             "sidechain": {
                 "lookahead": 0.0,
@@ -35,19 +35,19 @@
         "deesser#0": {
             "bypass": false,
             "detection": "RMS",
-            "f1-freq": 6500.0,
+            "f1-freq": 6200.0,
             "f1-level": 0.0,
-            "f2-freq": 5500.0,
-            "f2-level": 4.5,
-            "f2-q": 2.0,
+            "f2-freq": 6500.0,
+            "f2-level": 4.0,
+            "f2-q": 2.5,
             "input-gain": 0.0,
             "laxity": 12,
             "makeup": 0.0,
-            "mode": "Wide",
+            "mode": "Split",
             "output-gain": 0.0,
-            "ratio": 2.5,
+            "ratio": 2.0,
             "sc-listen": false,
-            "threshold": -24.0
+            "threshold": -20.0
         },
         "equalizer#0": {
             "balance": 0.0,
@@ -68,7 +68,7 @@
                 },
                 "band1": {
                     "frequency": 2800.0,
-                    "gain": 3.0,
+                    "gain": 2.5,
                     "mode": "RLC (BT)",
                     "mute": false,
                     "q": 0.9,
@@ -108,7 +108,7 @@
                 },
                 "band1": {
                     "frequency": 2800.0,
-                    "gain": 3.0,
+                    "gain": 2.5,
                     "mode": "RLC (BT)",
                     "mute": false,
                     "q": 0.9,
@@ -147,9 +147,9 @@
             "width": 4.0
         },
         "gate#0": {
-            "attack": 10.0,
+            "attack": 12.0,
             "bypass": false,
-            "curve-threshold": -46.0,
+            "curve-threshold": -50.0,
             "curve-zone": -6.0,
             "dry": -80.01,
             "hpf-frequency": 85.0,
@@ -162,8 +162,8 @@
             "lpf-mode": "Off",
             "makeup": 0.0,
             "output-gain": 0.0,
-            "reduction": -14.0,
-            "release": 250.0,
+            "reduction": -10.0,
+            "release": 320.0,
             "sidechain": {
                 "lookahead": 2.0,
                 "mode": "RMS",
