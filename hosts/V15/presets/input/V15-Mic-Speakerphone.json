@@ -1,66 +1,30 @@
 {
     "input": {
         "blocklist": [],
-        "compressor#0": {
-            "attack": 12.0,
-            "boost-amount": 0.0,
-            "boost-threshold": -60.0,
+        "plugins_order": [
+            "filter#0",
+            "echo_canceller#0",
+            "deepfilternet#0",
+            "gate#0",
+            "equalizer#0",
+            "deesser#0",
+            "compressor#0",
+            "limiter#0"
+        ],
+        "filter#0": {
+            "balance": 0.0,
             "bypass": false,
-            "dry": -80.01,
-            "hpf-frequency": 85.0,
-            "hpf-mode": "12 dB/oct",
-            "input-gain": 0.0,
-            "knee": -6.0,
-            "lpf-frequency": 16000.0,
-            "lpf-mode": "Off",
-            "makeup": 5.0,
-            "mode": "Downward",
+            "decramp": "Off",
+            "equal-mode": "IIR",
+            "frequency": 85.0,
+            "gain": 0.0,
+            "input-gain": -3.5,
+            "mode": "RLC (BT)",
             "output-gain": 0.0,
-            "ratio": 2.6,
-            "release": 160.0,
-            "release-threshold": -80.01,
-            "sidechain": {
-                "lookahead": 0.0,
-                "mode": "RMS",
-                "preamp": 0.0,
-                "reactivity": 10.0,
-                "source": "Middle",
-                "stereo-split-source": "Left/Right",
-                "type": "Feed-forward"
-            },
-            "stereo-split": false,
-            "threshold": -21.0,
-            "wet": 0.0
-        },
-        "deepfilternet#0": {
-            "attenuation-limit": 72.0,
-            "bypass": false,
-            "input-gain": 0.0,
-            "max-df-processing-threshold": 20.0,
-            "max-erb-processing-threshold": 30.0,
-            "min-processing-buffer": 0,
-            "min-processing-threshold": -15.0,
-            "model": "DeepFilterNet",
-            "mono-processing": false,
-            "output-gain": 0.0,
-            "post-filter-beta": 0.0
-        },
-        "deesser#0": {
-            "bypass": false,
-            "detection": "RMS",
-            "f1-freq": 6200.0,
-            "f1-level": 0.0,
-            "f2-freq": 6500.0,
-            "f2-level": 4.0,
-            "f2-q": 2.5,
-            "input-gain": 0.0,
-            "laxity": 12,
-            "makeup": 0.0,
-            "mode": "Split",
-            "output-gain": 0.0,
-            "ratio": 2.0,
-            "sc-listen": false,
-            "threshold": -20.0
+            "quality": 0.707,
+            "slope": "x2",
+            "type": "High-pass",
+            "width": 4.0
         },
         "echo_canceller#0": {
             "bypass": false,
@@ -81,11 +45,56 @@
             },
             "output-gain": 0.0
         },
-        "equalizer#0": {
-            "balance": 0.0,
+        "deepfilternet#0": {
+            "attenuation-limit": 78.0,
             "bypass": false,
-            "decramp": "Off",
             "input-gain": 0.0,
+            "max-df-processing-threshold": 20.0,
+            "max-erb-processing-threshold": 30.0,
+            "min-processing-buffer": 0,
+            "min-processing-threshold": -15.0,
+            "model": "DeepFilterNet",
+            "mono-processing": false,
+            "output-gain": 0.0,
+            "post-filter-beta": 0.02
+        },
+        "gate#0": {
+            "attack": 12.0,
+            "bypass": false,
+            "curve-threshold": -46.0,
+            "curve-zone": -6.0,
+            "dry": -80.01,
+            "hpf-frequency": 85.0,
+            "hpf-mode": "12 dB/oct",
+            "hysteresis": true,
+            "hysteresis-threshold": -6.0,
+            "hysteresis-zone": -4.0,
+            "input-gain": 0.0,
+            "lpf-frequency": 16000.0,
+            "lpf-mode": "Off",
+            "makeup": 0.0,
+            "output-gain": 0.0,
+            "reduction": -12.0,
+            "release": 320.0,
+            "sidechain": {
+                "lookahead": 2.0,
+                "mode": "RMS",
+                "preamp": 0.0,
+                "reactivity": 10.0,
+                "source": "Middle",
+                "stereo-split-source": "Left/Right",
+                "type": "Internal"
+            },
+            "stereo-split": false,
+            "wet": 0.0
+        },
+        "equalizer#0": {
+            "bypass": false,
+            "input-gain": 0.0,
+            "output-gain": 0.0,
+            "mode": "IIR",
+            "num-bands": 3,
+            "split-channels": false,
             "left": {
                 "band0": {
                     "frequency": 240.0,
@@ -121,11 +130,6 @@
                     "width": 4.0
                 }
             },
-            "mode": "IIR",
-            "num-bands": 3,
-            "output-gain": 0.0,
-            "pitch-left": 0.0,
-            "pitch-right": 0.0,
             "right": {
                 "band0": {
                     "frequency": 240.0,
@@ -160,56 +164,58 @@
                     "type": "Hi-shelf",
                     "width": 4.0
                 }
-            },
-            "split-channels": false
+            }
         },
-        "filter#0": {
-            "balance": 0.0,
+        "deesser#0": {
             "bypass": false,
-            "decramp": "Off",
-            "equal-mode": "IIR",
-            "frequency": 85.0,
-            "gain": 0.0,
-            "input-gain": -3.0,
-            "mode": "RLC (BT)",
+            "detection": "RMS",
+            "f1-freq": 5500.0,
+            "f1-level": 0.0,
+            "f2-freq": 6500.0,
+            "f2-level": 4.0,
+            "f2-q": 2.5,
+            "input-gain": 0.0,
+            "laxity": 12,
+            "makeup": 0.0,
+            "mode": "Wide",
             "output-gain": 0.0,
-            "quality": 0.707,
-            "slope": "x2",
-            "type": "High-pass",
-            "width": 4.0
+            "ratio": 2.0,
+            "sc-listen": false,
+            "threshold": -16.0
         },
-        "gate#0": {
+        "compressor#0": {
             "attack": 12.0,
+            "boost-amount": 0.0,
+            "boost-threshold": -60.0,
             "bypass": false,
-            "curve-threshold": -50.0,
-            "curve-zone": -6.0,
             "dry": -80.01,
             "hpf-frequency": 85.0,
             "hpf-mode": "12 dB/oct",
-            "hysteresis": true,
-            "hysteresis-threshold": -6.0,
-            "hysteresis-zone": -4.0,
             "input-gain": 0.0,
+            "knee": -6.0,
             "lpf-frequency": 16000.0,
             "lpf-mode": "Off",
-            "makeup": 0.0,
+            "makeup": 5.5,
+            "mode": "Downward",
             "output-gain": 0.0,
-            "reduction": -10.0,
-            "release": 320.0,
+            "ratio": 2.6,
+            "release": 160.0,
+            "release-threshold": -80.01,
             "sidechain": {
-                "lookahead": 2.0,
+                "lookahead": 0.0,
                 "mode": "RMS",
                 "preamp": 0.0,
                 "reactivity": 10.0,
                 "source": "Middle",
                 "stereo-split-source": "Left/Right",
-                "type": "Internal"
+                "type": "Feed-forward"
             },
             "stereo-split": false,
+            "threshold": -21.0,
             "wet": 0.0
         },
         "limiter#0": {
-            "alr": false,
+            "alr": true,
             "alr-attack": 5.0,
             "alr-knee": 0.0,
             "alr-knee-smooth": -5.0,
@@ -222,22 +228,12 @@
             "lookahead": 5.0,
             "mode": "Herm Thin",
             "output-gain": 0.0,
-            "oversampling": "Half x2/16 bit",
+            "oversampling": "Half x4/16 bit",
             "release": 10.0,
             "sidechain-preamp": 0.0,
             "sidechain-type": "Internal",
             "stereo-link": 100.0,
             "threshold": -1.0
-        },
-        "plugins_order": [
-            "filter#0",
-            "echo_canceller#0",
-            "deepfilternet#0",
-            "equalizer#0",
-            "deesser#0",
-            "compressor#0",
-            "gate#0",
-            "limiter#0"
-        ]
+        }
     }
 }
