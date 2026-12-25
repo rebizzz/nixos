@@ -34,6 +34,7 @@ _: {
         timeout = 2;
       };
 
+      kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
       kernelModules = ["tcp_bbr"];
       kernelParams = [
         "quiet"
