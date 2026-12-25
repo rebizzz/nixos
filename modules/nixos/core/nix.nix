@@ -1,5 +1,5 @@
 {inputs, ...}: {
-  flake.modules.nixos.nix = _: {
+  flake.modules.nixos.nix = {pkgs, ...}: {
     nixpkgs.config.allowUnfree = true;
     environment.sessionVariables.NIXPKGS_ALLOW_UNFREE = "1";
     programs.command-not-found.enable = false;
@@ -14,12 +14,21 @@
     environment.defaultPackages = [];
 
     nix = {
+      package = pkgs.nixVersions.latest;
       channel.enable = false;
       registry.nixpkgs.flake = inputs.nixpkgs;
 
       settings = {
         nix-path = ["nixpkgs=${inputs.nixpkgs}"];
-        experimental-features = ["nix-command" "flakes"];
+        experimental-features = [
+          "nix-command"
+          "flakes"
+          "auto-allocate-uids"
+          "cgroups"
+        ];
+        auto-allocate-uids = true;
+        use-cgroups = true;
+        accept-flake-config = true;
         warn-dirty = true;
 
         max-jobs = 2;

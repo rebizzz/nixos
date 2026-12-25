@@ -26,7 +26,7 @@ _: {
     boot = {
       loader = {
         systemd-boot = {
-          enable = true;
+          enable = lib.mkDefault true;
           configurationLimit = 5;
           editor = false;
         };

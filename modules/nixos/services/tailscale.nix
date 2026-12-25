@@ -7,6 +7,6 @@ _: {
       extraSetFlags = ["--accept-dns=false"];
     };
 
-    services.firewalld.zones.trusted.interfaces = ["tailscale0"];
+    networking.firewall.trustedInterfaces = ["tailscale0"];
   };
 }

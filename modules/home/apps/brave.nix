@@ -18,9 +18,8 @@ in {
         "--wayland-text-input-version=3"
         "--ignore-gpu-blocklist"
         "--enable-gpu-rasterization"
-        "--disable-quic"
         "--disk-cache-size=1073741824"
-        "--enable-features=AcceleratedVideoDecodeLinuxZeroCopyGL,AcceleratedVideoDecodeLinuxGL,AcceleratedVideoEncoder,ParallelDownloading,CanvasOopRasterization,WaylandWindowDecorations"
+        "--enable-features=AcceleratedVideoDecodeLinuxZeroCopyGL,AcceleratedVideoDecodeLinuxGL,AcceleratedVideoEncoder,ParallelDownloading,WaylandWindowDecorations"
       ];
     };
   };
