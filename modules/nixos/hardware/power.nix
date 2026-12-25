@@ -11,9 +11,9 @@ _: {
         freeSwapKillThreshold = 60;
         extraArgs = [
           "--prefer"
-          "^(\\.Discord-wrappe|Discord|equibop|chromium|brave|electron)$"
+          "^(\\.Discord-wrappe|Discord|equibop|chromium|brave|\\.brave-origin-w|electron)$"
           "--avoid"
-          "^(systemd|umbriel|\\.umbriel-wrappe|noctalia|\\.noctalia-wrapp|kitty|\\.kitty-wrapped|fish|pipewire|easyeffects|\\.easyeffects-wr|dbus-broker|oo7-daemon)$"
+          "^(systemd|umbriel|\\.umbriel-wrappe|noctalia|\\.noctalia-wrapp|kitty|\\.kitty-wrapped|fish|pipewire|pipewire-pulse|wireplumber|easyeffects|\\.easyeffects-wr|dbus-broker|dbus-broker-lau|oo7-daemon)$"
         ];
       };
 

@@ -22,6 +22,7 @@
           git
           jq
           just
+          nh
           sops
           age
           ssh-to-age
@@ -43,7 +44,13 @@
           ssh-to-age
         ];
         shellHook = ''
-          export SOPS_AGE_KEY_FILE="''${SOPS_AGE_KEY_FILE:-/persistent/etc/sops/age/keys.txt}"
+          if [ -z "''${SOPS_AGE_KEY_FILE:-}" ]; then
+            if [ -f /persistent/etc/sops/age/keys.txt ]; then
+              export SOPS_AGE_KEY_FILE=/persistent/etc/sops/age/keys.txt
+            else
+              export SOPS_AGE_KEY_FILE=/etc/sops/age/keys.txt
+            fi
+          fi
           export PS1="\[\e[0;31m\](Secret)\$ \[\e[m\]"
         '';
       };

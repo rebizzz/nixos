@@ -37,8 +37,6 @@ _: {
       kernelModules = ["tcp_bbr"];
       kernelParams = [
         "quiet"
-        "splash"
-
         "rd.udev.log_level=3"
         "udev.log_level=0"
         "rd.systemd.show_status=auto"
@@ -57,8 +55,7 @@ _: {
         "vm.dirty_expire_centisecs" = 1500;
 
         "kernel.nmi_watchdog" = 0;
-        "kernel.unprivileged_userns_clone" = 1;
-        "kernel.sysrq" = 1;
+        "kernel.sysrq" = 176;
 
         "kernel.kptr_restrict" = 2;
         "kernel.dmesg_restrict" = 1;
@@ -77,10 +74,7 @@ _: {
       };
 
       blacklistedKernelModules = blockedModules;
-      extraModprobeConfig = ''
-        options snd_hda_intel power_save=10 power_save_controller=Y
-        ${lib.concatMapStringsSep "\n" (m: "install ${m} ${pkgs.coreutils}/bin/false") blockedModules}
-      '';
+      extraModprobeConfig = lib.concatMapStringsSep "\n" (m: "install ${m} ${pkgs.coreutils}/bin/false") blockedModules;
 
       plymouth.enable = true;
     };
@@ -88,9 +82,6 @@ _: {
     systemd = {
       coredump.enable = false;
       settings.Manager.DefaultTimeoutStopSec = "45s";
-
-      services.emergency.overrideStrategy = "asDropin";
-      services.rescue.overrideStrategy = "asDropin";
     };
   };
 }

@@ -8,11 +8,6 @@
       ./_hardware.nix
       ({config, ...}: {
         networking.hostName = "V15";
-        system.stateVersion = "27.05";
-
-        boot.resumeDevice = "/dev/pool/swap";
-
-        users.users.${config.myConfig.user.name}.hashedPasswordFile = config.sops.secrets.user_password_V15.path;
 
         home-manager = {
           extraSpecialArgs = {inherit inputs;};

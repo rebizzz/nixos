@@ -18,7 +18,7 @@ host_dir="$FLAKE_ROOT/hosts/$host_name"
 
 echo -e "${BLUE}Select profile preset:${NC}"
 echo "  1. minimal (base, SSH, Tailscale, firewall)"
-echo "  2. desktop (full V15 desktop stack)"
+echo "  2. desktop (full desktop stack)"
 read -r -p "Choice (1-2): " profile_choice
 
 case "$profile_choice" in
@@ -45,6 +45,7 @@ lsblk -d -o NAME,SIZE,MODEL,TYPE
 echo
 read -r -p "Target disk device (e.g. /dev/nvme0n1 or /dev/sda): " disk_device
 [[ -n $disk_device ]] || error "Disk device cannot be empty."
+[[ $disk_device == /* ]] || disk_device="/dev/$disk_device"
 
 mkdir -p "$host_dir"
 
@@ -87,13 +88,9 @@ EOF
       inputs.self.modules.nixos.${host_name}-profile
       ./_disko.nix
       ./_hardware.nix
-      ({config, ...}: {
+      {
         networking.hostName = "${host_name}";
-        system.stateVersion = "27.05";
-
-        users.users.\${config.myConfig.user.name}.hashedPasswordFile =
-          config.sops.secrets.user_password_V15.path;
-      })
+      }
     ];
   };
 }
@@ -139,10 +136,6 @@ EOF
       ./_hardware.nix
       ({config, ...}: {
         networking.hostName = "${host_name}";
-        system.stateVersion = "27.05";
-
-        users.users.\${config.myConfig.user.name}.hashedPasswordFile =
-          config.sops.secrets.user_password_V15.path;
 
         home-manager = {
           extraSpecialArgs = {inherit inputs;};
@@ -158,19 +151,19 @@ EOF
 EOF
 fi
 
+use_mnt=false
 if mountpoint -q /mnt 2>/dev/null; then
+  read -r -p "/mnt is mounted. Generate _hardware.nix from /mnt? (Y/n): " gen_mnt
+  if [[ -z $gen_mnt || $gen_mnt =~ ^[Yy]$ ]]; then
+    use_mnt=true
+  fi
+fi
+
+if [[ $use_mnt == true ]]; then
   info "Generating hardware config from /mnt..."
-  nixos-generate-config --no-filesystems --root /mnt --dir "$host_dir"
-  mv "$host_dir/hardware-configuration.nix" "$host_dir/_hardware.nix"
-  if [[ $layout_file == tmpfs-* ]]; then
-    sed -i '$i\  fileSystems."/nix".neededForBoot = true;\n  fileSystems."/persistent".neededForBoot = true;' "$host_dir/_hardware.nix"
-  fi
+  nixos-generate-config --no-filesystems --show-hardware-config --root /mnt >"$host_dir/_hardware.nix"
 else
-  extra_fs=""
-  if [[ $layout_file == tmpfs-* ]]; then
-    extra_fs=$'\n  fileSystems."/nix".neededForBoot = true;\n  fileSystems."/persistent".neededForBoot = true;'
-  fi
-  cat >"$host_dir/_hardware.nix" <<EOF
+  cat >"$host_dir/_hardware.nix" <<'EOF'
 {
   lib,
   modulesPath,
@@ -189,7 +182,7 @@ else
     kernelModules = ["kvm-intel" "kvm-amd"];
   };
 
-  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";${extra_fs}
+  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 }
 EOF
   warn "Created placeholder _hardware.nix (regenerate on target machine via 'just disko')."

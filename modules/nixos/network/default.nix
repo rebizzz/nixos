@@ -51,7 +51,8 @@ _: {
         DNS=45.90.28.0#${label}.dns.nextdns.io 2a07:a8c0::#${label}.dns.nextdns.io 45.90.30.0#${label}.dns.nextdns.io 2a07:a8c1::#${label}.dns.nextdns.io
         Domains=~.
       '';
-      mode = "0444";
+      mode = "0440";
+      group = "systemd-resolve";
       restartUnits = ["systemd-resolved.service"];
     };
 
@@ -79,7 +80,6 @@ _: {
           Domains = "~.";
           DNSOverTLS = "opportunistic";
           StaleRetentionSec = "4h";
-          CacheFromLocalhost = "yes";
           LLMNR = "no";
           MulticastDNS = "no";
         };

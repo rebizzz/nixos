@@ -5,7 +5,7 @@ Encrypted with `sops-nix` + `age` (`.sops.yaml`). Key lives at `/persistent/etc/
 ## Editing secrets
 
 ```bash
-export SOPS_AGE_KEY_FILE=/persistent/etc/sops/age/keys.txt
+just secret
 sudo -E sops secrets/secrets.yaml
 ```
 
@@ -17,4 +17,4 @@ If `.sops.yaml` recipients changed, run `sudo -E sops updatekeys secrets/secrets
 nix-shell -p mkpasswd --run 'mkpasswd -m sha-512'
 ```
 
-Paste the hash into `user_password_<host>` in `secrets/secrets.yaml`, then `just switch`. (`root` login is locked with `hashedPassword = "!"` in `modules/nixos/core/user.nix`.)
+Paste the hash into `user_password_V15` (or the key set in `myConfig.user.passwordSecret`) in `secrets/secrets.yaml`, then `just switch`. (`root` login is locked via `users.mutableUsers = false` with no root password configured.)

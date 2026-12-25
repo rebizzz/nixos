@@ -1,5 +1,12 @@
 _: {
-  flake.modules.nixos.firewall = _: {
+  flake.modules.nixos.firewall = {
+    config,
+    lib,
+    ...
+  }: let
+    sshService = lib.optional config.myConfig.ssh.openFirewall "ssh";
+    baseZoneServices = sshService ++ ["mdns" "dhcpv6-client"];
+  in {
     networking.nftables.enable = true;
 
     networking.firewall = {
@@ -21,11 +28,12 @@ _: {
         FedoraWorkstation = {
           short = "Fedora Workstation";
           description = "Unsolicited incoming network packets are rejected from port 1 to 1024, except for select network services. Incoming packets that are related to outgoing network connections are accepted. Outgoing network connections are allowed.";
-          services = [
-            "dhcpv6-client"
-            "ssh"
-            "samba-client"
-          ];
+          services =
+            sshService
+            ++ [
+              "dhcpv6-client"
+              "samba-client"
+            ];
           ports = [
             {
               port = {
@@ -47,21 +55,13 @@ _: {
         public = {
           short = "Public";
           description = "For use in public areas. You do not trust the other computers on networks to not harm your computer. Only selected incoming connections are accepted.";
-          services = [
-            "ssh"
-            "mdns"
-            "dhcpv6-client"
-          ];
+          services = baseZoneServices;
           forward = true;
         };
         work = {
           short = "Work";
           description = "For use in work areas. You mostly trust the other computers on networks to not harm your computer. Only selected incoming connections are accepted.";
-          services = [
-            "ssh"
-            "mdns"
-            "dhcpv6-client"
-          ];
+          services = baseZoneServices;
           forward = true;
         };
       };

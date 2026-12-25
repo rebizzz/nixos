@@ -1,6 +1,12 @@
-{
+{lib}: {
+  strOption = default:
+    lib.mkOption {
+      type = lib.types.str;
+      inherit default;
+    };
+
   mkSubvolumes = let
-    opts = ["compress=zstd:3" "noatime" "space_cache=v2" "discard=async"];
+    opts = ["compress=zstd:3" "noatime"];
     subvol = mountpoint: {
       inherit mountpoint;
       mountOptions = opts;
@@ -24,8 +30,7 @@
   mkEspPartition = espSize: {
     priority = 1;
     name = "ESP";
-    start = "1M";
-    end = espSize;
+    size = espSize;
     type = "EF00";
     content = {
       type = "filesystem";

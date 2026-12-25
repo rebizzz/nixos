@@ -1,5 +1,7 @@
 _: {
-  flake.modules.homeManager.aria2 = {config, ...}: {
+  flake.modules.homeManager.aria2 = {config, ...}: let
+    sessionFile = "${config.xdg.stateHome}/aria2/session.txt";
+  in {
     programs.aria2 = {
       enable = true;
       systemd.enable = false;
@@ -34,15 +36,19 @@ _: {
         bt-tracker-connect-timeout = 10;
         bt-tracker-timeout = 10;
 
-        save-session = "${config.home.homeDirectory}/.local/state/aria2/session.txt";
+        save-session = sessionFile;
         save-session-interval = 30;
       };
     };
 
+    xdg.stateFile."aria2/.keep".text = "";
+
     programs.fish.functions.aria2c = ''
       if test (count $argv) -eq 0
-        if test -s "$HOME/.local/state/aria2/session.txt"
-          command aria2c -i "$HOME/.local/state/aria2/session.txt"
+        set -l state_home (set -q XDG_STATE_HOME; and echo $XDG_STATE_HOME; or echo "$HOME/.local/state")
+        set -l session_file "$state_home/aria2/session.txt"
+        if test -s "$session_file"
+          command aria2c -i "$session_file"
         else
           command aria2c -h
         end

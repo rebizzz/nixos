@@ -10,6 +10,7 @@ _: {
 
     gtk = {
       enable = true;
+      colorScheme = "dark";
       theme = {
         name = "Adwaita-dark";
         package = pkgs.gnome-themes-extra;
@@ -22,14 +23,9 @@ _: {
         name = "Inter";
         size = 11;
       };
-      gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
-      gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
     };
 
     dconf.settings."org/gnome/desktop/interface" = {
-      color-scheme = "prefer-dark";
-      gtk-theme = "Adwaita-dark";
-      font-name = "Inter 11";
       document-font-name = "Inter 11";
       monospace-font-name = "JetBrainsMono Nerd Font Mono 11";
     };

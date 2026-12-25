@@ -2,7 +2,7 @@
 
 User-level modules registering `flake.modules.homeManager.<name>`, bundled into `flake.modules.homeManager.default` by [default.nix](default.nix).
 
-- `apps/` — brave, discord, git, micro, aria2, flatpak, prismlauncher
+- `apps/` — brave, discord, git, micro, aria2, prismlauncher
 - `desktop/` — Umbriel, Noctalia, GTK/Qt theme, XDG MIME defaults
 - `services/` — EasyEffects (`V15` presets & autoload)
 - `terminal/` — fish, kitty

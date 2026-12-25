@@ -3,36 +3,36 @@
   config,
   ...
 }: let
-  common = import ./_common.nix;
+  common = import ./_common.nix {inherit lib;};
   diskCfg = config.host.disk;
-  strOption = default:
-    lib.mkOption {
-      type = lib.types.str;
-      inherit default;
-    };
 in {
   options.host.disk = {
-    device = strOption "/dev/nvme0n1";
-    espSize = strOption "1022M";
-    rootTmpfsSize = strOption "25%";
+    device = common.strOption "/dev/nvme0n1";
+    espSize = common.strOption "1024M";
+    rootTmpfsSize = common.strOption "25%";
   };
 
-  config.disko.devices = {
-    nodev."/" = common.mkTmpfsRoot diskCfg.rootTmpfsSize;
+  config = {
+    fileSystems."/nix".neededForBoot = true;
+    fileSystems."/persistent".neededForBoot = true;
 
-    disk.main = {
-      inherit (diskCfg) device;
-      type = "disk";
-      content = {
-        type = "gpt";
-        partitions = {
-          ESP = common.mkEspPartition diskCfg.espSize;
+    disko.devices = {
+      nodev."/" = common.mkTmpfsRoot diskCfg.rootTmpfsSize;
 
-          root = {
-            size = "100%";
-            content = {
-              type = "btrfs";
-              subvolumes = common.mkSubvolumes;
+      disk.main = {
+        inherit (diskCfg) device;
+        type = "disk";
+        content = {
+          type = "gpt";
+          partitions = {
+            ESP = common.mkEspPartition diskCfg.espSize;
+
+            root = {
+              size = "100%";
+              content = {
+                type = "btrfs";
+                subvolumes = common.mkSubvolumes;
+              };
             };
           };
         };
