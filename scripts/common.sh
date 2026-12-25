@@ -21,12 +21,17 @@ require_cmds() {
   done
 }
 
+nix_eval() {
+  nix --extra-experimental-features "nix-command flakes" eval "$@"
+}
+
 discover_hosts() {
+  local flake_ref="${1:-${FLAKE_ROOT:-.}}"
   local json
-  if ! json=$(nix --extra-experimental-features "nix-command flakes" flake show --json 2>/dev/null); then
-    error "Failed to inspect flake hosts via 'nix flake show --json'."
+  if ! json=$(nix_eval --json "${flake_ref}#nixosConfigurations" --apply builtins.attrNames 2>/dev/null); then
+    error "Failed to list nixosConfigurations from '$flake_ref'."
   fi
-  mapfile -t DISCOVERED_HOSTS < <(echo "$json" | jq -r '.nixosConfigurations | keys[]')
+  mapfile -t DISCOVERED_HOSTS < <(jq -r '.[]' <<<"$json")
   if ((${#DISCOVERED_HOSTS[@]} == 0)); then
     error "No nixosConfigurations found in flake."
   fi
@@ -34,7 +39,8 @@ discover_hosts() {
 
 select_host() {
   local prompt="${1:-Select target host configuration:}"
-  discover_hosts
+  local flake_ref="${2:-${FLAKE_ROOT:-.}}"
+  discover_hosts "$flake_ref"
   echo -e "${BLUE}${prompt}${NC}" >&2
   for i in "${!DISCOVERED_HOSTS[@]}"; do
     echo "  $((i + 1)). ${DISCOVERED_HOSTS[$i]}" >&2

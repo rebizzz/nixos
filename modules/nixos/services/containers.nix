@@ -12,6 +12,8 @@ _: {
       };
     };
 
+    networking.firewall.trustedInterfaces = ["podman+"];
+
     environment.systemPackages = [
       pkgs.podman-compose
       pkgs.distrobox

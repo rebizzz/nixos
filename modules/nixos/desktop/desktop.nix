@@ -4,14 +4,14 @@ _: {
     config,
     ...
   }: {
+    services.flatpak.enable = true;
+
     programs = {
-      umbriel = {
-        enable = true;
-      };
+      umbriel.enable = true;
 
       nh = {
         enable = true;
-        flake = "${config.users.users.${config.myConfig.user.name}.home}/opt/nixos";
+        flake = "${config.myConfig.user.home}/opt/nixos";
       };
 
       thunar = {

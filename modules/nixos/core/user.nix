@@ -19,8 +19,14 @@ in {
       };
       home = lib.mkOption {
         type = lib.types.str;
-        default = "/home/rebiz";
+        default = "/home/${config.myConfig.user.name}";
+        defaultText = lib.literalExpression ''"/home/<name>"'';
         description = "Primary user home directory";
+      };
+      passwordSecret = lib.mkOption {
+        type = lib.types.str;
+        default = "user_password_V15";
+        description = "Name of the sops secret holding the primary user's hashed password";
       };
       sshKeys = lib.mkOption {
         type = lib.types.listOf lib.types.str;
@@ -39,13 +45,17 @@ in {
       users = {
         mutableUsers = false;
 
-        users.${userName} = {
-          isNormalUser = true;
-          home = config.myConfig.user.home;
-          extraGroups = ["wheel" "networkmanager" "video" "audio" "render"];
-          shell = pkgs.fish;
-          openssh.authorizedKeys.keys = config.myConfig.user.sshKeys;
-        };
+        users.${userName} =
+          {
+            isNormalUser = true;
+            home = config.myConfig.user.home;
+            extraGroups = ["wheel" "networkmanager" "video" "audio" "render"];
+            shell = pkgs.fish;
+            openssh.authorizedKeys.keys = config.myConfig.user.sshKeys;
+          }
+          // lib.optionalAttrs (config ? sops && config.sops.secrets ? ${config.myConfig.user.passwordSecret}) {
+            hashedPasswordFile = config.sops.secrets.${config.myConfig.user.passwordSecret}.path;
+          };
       };
 
       security.sudo-rs = {
@@ -57,17 +67,8 @@ in {
 
       systemd.tmpfiles.rules = [
         "L+ ${accountsServiceIcon} - - - - ${avatar}"
+        "f+ ${accountsServiceUserPath} 0600 root root - [User]\\nIcon=${accountsServiceIcon}\\nSystemAccount=false\\n"
       ];
-
-      system.activationScripts.accountsServiceUser.text = ''
-        mkdir -p /var/lib/AccountsService/users
-        cat > ${accountsServiceUserPath} << 'EOF'
-        [User]
-        Icon=${accountsServiceIcon}
-        SystemAccount=false
-        EOF
-        chmod 0600 ${accountsServiceUserPath}
-      '';
     };
   };
 }

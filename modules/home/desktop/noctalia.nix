@@ -5,6 +5,14 @@ _: {
     wallpapersDir = "${homeDir}/Pictures/Wallpapers";
     screencastsDir = "${homeDir}/Videos/Screencasts";
     wallpaperAsset = ../../../assets/wallpaper.jpg;
+    mkCapsuleGroup = id: accordion: accordion_direction: members: {
+      inherit id accordion accordion_direction members;
+      enabled = true;
+      border_width = 1.0;
+      fill = "surface_container";
+      opacity = 1.0;
+      padding = 6.0;
+    };
   in {
     programs.noctalia = {
       enable = true;
@@ -238,72 +246,12 @@ _: {
             "group:g3"
           ];
           capsule_group = [
-            {
-              id = "g1";
-              enabled = true;
-              accordion = false;
-              accordion_direction = "end";
-              border_width = 1.0;
-              fill = "surface_container";
-              opacity = 1.0;
-              padding = 6.0;
-              members = ["bluetooth" "udiskie"];
-            }
-            {
-              id = "g2";
-              enabled = true;
-              accordion = true;
-              accordion_direction = "start";
-              border_width = 1.0;
-              fill = "surface_container";
-              opacity = 1.0;
-              padding = 6.0;
-              members = ["volume" "brightness" "spacer_1"];
-            }
-            {
-              id = "g3";
-              enabled = true;
-              accordion = true;
-              accordion_direction = "start";
-              border_width = 1.0;
-              fill = "surface_container";
-              opacity = 1.0;
-              padding = 6.0;
-              members = ["session" "control-center" "spacer_1"];
-            }
-            {
-              id = "g4";
-              enabled = true;
-              accordion = true;
-              accordion_direction = "start";
-              border_width = 1.0;
-              fill = "surface_container";
-              opacity = 1.0;
-              padding = 6.0;
-              members = ["network" "network_tx" "network_rx"];
-            }
-            {
-              id = "g5";
-              enabled = true;
-              accordion = false;
-              accordion_direction = "end";
-              border_width = 1.0;
-              fill = "surface_container";
-              opacity = 1.0;
-              padding = 6.0;
-              members = ["cpu" "ram" "temp"];
-            }
-            {
-              id = "g6";
-              enabled = true;
-              accordion = true;
-              accordion_direction = "start";
-              border_width = 1.0;
-              fill = "surface_container";
-              opacity = 1.0;
-              padding = 6.0;
-              members = ["battery" "power_profile" "spacer_1"];
-            }
+            (mkCapsuleGroup "g1" false "end" ["bluetooth" "udiskie"])
+            (mkCapsuleGroup "g2" true "start" ["volume" "brightness" "spacer_1"])
+            (mkCapsuleGroup "g3" true "start" ["session" "control-center" "spacer_1"])
+            (mkCapsuleGroup "g4" true "start" ["network" "network_tx" "network_rx"])
+            (mkCapsuleGroup "g5" false "end" ["cpu" "ram" "temp"])
+            (mkCapsuleGroup "g6" true "start" ["battery" "power_profile" "spacer_1"])
           ];
         };
 

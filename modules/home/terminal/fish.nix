@@ -19,7 +19,6 @@ _: {
       fish = {
         enable = true;
         shellAbbrs = {
-          ls = "eza";
           cat = "bat --paging=never";
         };
         interactiveShellInit = ''

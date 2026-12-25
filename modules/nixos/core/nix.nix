@@ -1,5 +1,9 @@
 {inputs, ...}: {
-  flake.modules.nixos.nix = {pkgs, ...}: {
+  flake.modules.nixos.nix = {
+    lib,
+    pkgs,
+    ...
+  }: {
     nixpkgs.config.allowUnfree = true;
     environment.sessionVariables.NIXPKGS_ALLOW_UNFREE = "1";
     programs.command-not-found.enable = false;
@@ -26,13 +30,14 @@
           "auto-allocate-uids"
           "cgroups"
         ];
+        extra-system-features = ["uid-range"];
         auto-allocate-uids = true;
         use-cgroups = true;
-        accept-flake-config = true;
+        accept-flake-config = false;
         warn-dirty = true;
 
-        max-jobs = 2;
-        cores = 2;
+        max-jobs = lib.mkDefault 2;
+        cores = lib.mkDefault 2;
 
         keep-outputs = true;
         keep-derivations = true;

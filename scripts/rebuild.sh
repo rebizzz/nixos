@@ -8,10 +8,10 @@ source "$FLAKE_ROOT/scripts/common.sh"
 require_cmds nix jq
 
 info "Checking flake..."
-nix flake check --no-build "$FLAKE_ROOT"
+nix --extra-experimental-features "nix-command flakes" flake check --no-build "$FLAKE_ROOT"
 
-current_host="$(hostname)"
-discover_hosts
+current_host="$(uname -n)"
+discover_hosts "$FLAKE_ROOT"
 
 target_host=""
 for h in "${DISCOVERED_HOSTS[@]}"; do
@@ -22,7 +22,7 @@ for h in "${DISCOVERED_HOSTS[@]}"; do
 done
 
 if [[ -z $target_host ]]; then
-  target_host="$(select_host "Current host '$current_host' not in flake. Choose host to rebuild:")"
+  target_host="$(select_host "Current host '$current_host' not in flake. Choose host to rebuild:" "$FLAKE_ROOT")"
 fi
 
 info "Rebuilding $target_host..."

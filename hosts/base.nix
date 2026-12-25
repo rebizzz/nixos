@@ -1,5 +1,9 @@
 {inputs, ...}: {
-  flake.modules.nixos.base = {pkgs, ...}: {
+  flake.modules.nixos.base = {
+    lib,
+    pkgs,
+    ...
+  }: {
     imports = [
       inputs.disko.nixosModules.disko
       inputs.preservation.nixosModules.default
@@ -11,6 +15,8 @@
     ];
 
     config = {
+      system.stateVersion = lib.mkDefault "27.05";
+
       programs.direnv = {
         enable = true;
         nix-direnv.enable = true;

@@ -4,13 +4,13 @@ default:
     @just --list
 
 switch *args:
-    nh os switch . {{args}}
+    if command -v nh >/dev/null; then nh os switch . {{args}}; else sudo nixos-rebuild switch --flake . {{args}}; fi
 
 boot *args:
-    nh os boot . {{args}}
+    if command -v nh >/dev/null; then nh os boot . {{args}}; else sudo nixos-rebuild boot --flake . {{args}}; fi
 
 build *args:
-    nh os build . {{args}}
+    if command -v nh >/dev/null; then nh os build . {{args}}; else nixos-rebuild build --flake . {{args}}; fi
 
 rebuild:
     bash ./scripts/rebuild.sh
@@ -25,7 +25,7 @@ install:
     bash ./scripts/install.sh
 
 anywhere host target *args="":
-    nix run github:nix-community/nixos-anywhere -- --build-on remote {{args}} --flake .#{{host}} {{target}}
+    nix run github:nix-community/nixos-anywhere -- {{args}} --flake .#{{host}} {{target}}
 
 secret:
     nix develop .#secret

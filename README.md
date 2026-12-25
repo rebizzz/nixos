@@ -23,7 +23,7 @@ lib/       shared disko disk layouts (tmpfs-luks-btrfs, tmpfs-btrfs, single-devi
 modules/   reusable NixOS (nixos/) and Home Manager (home/) modules
 scripts/   interactive bootstrap, disko, install, and host scaffolding scripts
 secrets/   sops-nix encrypted secrets
-assets/    wallpapers and user avatar
+assets/    desktop preview, wallpaper, and user avatar
 ```
 
 Files starting with `_` are ignored by `import-tree` and imported explicitly where needed.

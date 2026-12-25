@@ -29,12 +29,6 @@ _: {
     };
 
     environment = {
-      QT_QPA_PLATFORM = "wayland;xcb";
-      GDK_BACKEND = "wayland,x11";
-      NIXOS_OZONE_WL = "1";
-      ELECTRON_OZONE_PLATFORM_HINT = "auto";
-      SDL_VIDEODRIVER = "wayland,x11";
-      _JAVA_AWT_WM_NONREPARENTING = "1";
       QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
     };
 
