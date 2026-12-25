@@ -5,6 +5,7 @@
       inputs.preservation.nixosModules.default
       inputs.sops-nix.nixosModules.sops
       inputs.self.modules.nixos.nix
+      inputs.self.modules.nixos.nix-ld
       inputs.self.modules.nixos.secrets
       inputs.self.modules.nixos.user
     ];
@@ -13,6 +14,7 @@
       programs.direnv = {
         enable = true;
         nix-direnv.enable = true;
+        silent = true;
       };
 
       environment.systemPackages = [pkgs.btop];

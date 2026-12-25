@@ -22,6 +22,11 @@ in {
         default = "/home/rebiz";
         description = "Primary user home directory";
       };
+      sshKeys = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        description = "Authorized SSH public keys for the primary user";
+      };
     };
 
     config = {
@@ -39,6 +44,7 @@ in {
           home = config.myConfig.user.home;
           extraGroups = ["wheel" "networkmanager" "video" "audio" "render"];
           shell = pkgs.fish;
+          openssh.authorizedKeys.keys = config.myConfig.user.sshKeys;
         };
       };
 

@@ -10,7 +10,6 @@
         networking.hostName = "V15";
         system.stateVersion = "27.05";
 
-        host.disk.device = "/dev/nvme0n1";
         boot.resumeDevice = "/dev/pool/swap";
 
         users.users.${config.myConfig.user.name}.hashedPasswordFile = config.sops.secrets.user_password_V15.path;

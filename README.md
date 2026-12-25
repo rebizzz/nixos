@@ -17,9 +17,11 @@ Personal NixOS & Home Manager flake built around [flake-parts][flake-parts] and 
 ## Layout
 
 ```text
-flake/     flake-parts wiring (formatter, devShell, VM checks)
-hosts/     per-machine entrypoints and hardware/disk configs (hosts/V15/)
+flake/     flake-parts wiring (formatter, devShells, VM checks)
+hosts/     per-machine entrypoints and hardware/disk configs (hosts/V15/, hosts/minimal/)
+lib/       shared disko disk layouts (tmpfs-luks-btrfs, tmpfs-btrfs, single-device-ext4)
 modules/   reusable NixOS (nixos/) and Home Manager (home/) modules
+scripts/   interactive bootstrap, disko, install, and host scaffolding scripts
 secrets/   sops-nix encrypted secrets
 assets/    wallpapers and user avatar
 ```
@@ -36,29 +38,38 @@ Files starting with `_` are ignored by `import-tree` and imported explicitly whe
 | **Audio** | PipeWire + EasyEffects (`presets/` per host) |
 | **Browser** | Brave Origin (policy-locked) |
 | **Storage** | `tmpfs` root + `preservation` over LUKS / LVM / Btrfs |
+| **Boot** | `systemd-boot` / [Lanzaboote][Lanzaboote] (Secure Boot) |
+| **Firewall** | `firewalld` (Fedora Workstation rules) |
 | **Secrets** | [sops-nix][sops-nix] + `age` |
 | **Containers** | Podman |
 
 ## Install
 
 ```bash
-# 1. Boot the NixOS ISO, connect to Wi-Fi, clone this repo
+# 1. Boot the NixOS ISO, connect to Wi-Fi, clone this repo and enter the dev shell
 git clone https://github.com/rebizzz/nixos /tmp/nixos && cd /tmp/nixos
+nix develop
 
-# 2. Partition & format disks (replace <host>, e.g. V15)
-sudo nix run github:nix-community/disko/latest -- --mode disko --flake .#<host>
+# 2. Scaffold a host if needed, partition disks, generate _hardware.nix, and place the age key
+just new-host <host>
+just disko
 
-# 3. Restore the age key for sops-nix
-sudo install -Dm600 /path/to/keys.txt /mnt/persistent/etc/sops/age/keys.txt
-
-# 4. Install & reboot
-sudo nixos-install --flake .#<host> --no-root-passwd && sudo reboot
+# 3. Install & reboot (use `minimal` first on low-RAM ISOs, then switch after booting)
+just install && sudo reboot
 ```
 
-Day to day (`direnv` loads `sops`, `age`, `just`):
+For remote Linux boxes or VPSes over SSH:
+
+```bash
+just anywhere <host> root@<ip>
+```
+
+Day to day (`direnv` loads the default dev shell):
 
 ```bash
 just switch   # nh os switch .
+just rebuild  # check + auto-detect host + switch
+just secret   # enter the sops/age shell
 just check    # nix flake check --no-build
 just fmt      # alejandra
 just update   # nix flake update
@@ -72,6 +83,7 @@ just gc       # collect generations > 30d
 [noctalia-greeter]: https://github.com/noctalia-dev/noctalia-greeter
 [kitty]: https://sw.kovidgoyal.net/kitty/
 [Fish]: https://fishshell.com/
+[Lanzaboote]: https://github.com/nix-community/lanzaboote
 [sops-nix]: https://github.com/Mic92/sops-nix
 [flake-parts]: https://flake.parts/
 [import-tree]: https://github.com/vic/import-tree

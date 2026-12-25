@@ -16,6 +16,48 @@ _: {
         SearchSuggestEnabled = false; # Do not send omnibox keystrokes before Enter
         NetworkPredictionOptions = 2; # 2 = disable prefetch, preconnect, and prerendering
         ShowFullUrlsInAddressBar = true;
+        SiteSearchSettings = [
+          {
+            name = "Google";
+            shortcut = "g";
+            url = "https://www.google.com/search?q={searchTerms}";
+          }
+          {
+            name = "Google Images";
+            shortcut = "gi";
+            url = "https://www.google.com/search?tbm=isch&q={searchTerms}";
+          }
+          {
+            name = "GitHub";
+            shortcut = "gh";
+            url = "https://github.com/search?q={searchTerms}";
+          }
+          {
+            name = "YouTube";
+            shortcut = "yt";
+            url = "https://www.youtube.com/results?search_query={searchTerms}";
+          }
+          {
+            name = "Pinterest";
+            shortcut = "p";
+            url = "https://www.pinterest.com/search/pins/?q={searchTerms}";
+          }
+          {
+            name = "Reddit";
+            shortcut = "r";
+            url = "https://www.reddit.com/search/?q={searchTerms}";
+          }
+          {
+            name = "Wikipedia";
+            shortcut = "w";
+            url = "https://en.wikipedia.org/w/index.php?search={searchTerms}";
+          }
+          {
+            name = "IMDb";
+            shortcut = "imdb";
+            url = "https://www.imdb.com/find/?q={searchTerms}";
+          }
+        ];
 
         # Bookmarks & UI Cleanup
         BookmarkBarEnabled = false;
@@ -79,7 +121,7 @@ _: {
         UserFeedbackAllowed = false;
         DomainReliabilityAllowed = false;
         AlternateErrorPagesEnabled = false;
-        BuiltInDnsClientEnabled = false;
+        BuiltInDnsClientEnabled = true;
         DnsOverHttpsMode = "off";
         DefaultBrowserSettingEnabled = false;
         HardwareAccelerationModeEnabled = true;
