@@ -8,10 +8,41 @@
       name = "fmt";
       runtimeInputs = [pkgs.alejandra];
       text = ''
-        if [ "$#" -eq 0 ]; then
-          exec alejandra .
-        else
+        has_target=false
+        skip_next=false
+        end_of_opts=false
+        for arg in "$@"; do
+          if [ "$skip_next" = true ]; then
+            skip_next=false
+            continue
+          fi
+          if [ "$end_of_opts" = true ]; then
+            has_target=true
+            continue
+          fi
+          case "$arg" in
+            --)
+              end_of_opts=true
+              ;;
+            -e | --exclude | --experimental-config | -t | --threads)
+              skip_next=true
+              ;;
+            -h | --help | -V | --version)
+              has_target=true
+              ;;
+            -)
+              has_target=true
+              ;;
+            -*) ;;
+            *)
+              has_target=true
+              ;;
+          esac
+        done
+        if [ "$has_target" = true ]; then
           exec alejandra "$@"
+        else
+          exec alejandra "$@" .
         fi
       '';
     };
