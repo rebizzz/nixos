@@ -2,8 +2,31 @@ _: {
   flake.modules.nixos.persistence = {
     config,
     lib,
+    pkgs,
     ...
-  }: {
+  }: let
+    mutableUserFiles = ["passwd" "group" "shadow" "subuid" "subgid"];
+    persistMutableUsers =
+      config.preservation.enable
+      && config.users.mutableUsers
+      && !config.services.userborn.enable
+      && !config.systemd.sysusers.enable;
+
+    syncMutableUsers = pkgs.writeShellScript "sync-mutable-users" ''
+      set -euo pipefail
+      [ -d /persistent ] || exit 0
+      ${pkgs.coreutils}/bin/install -d -m 0755 /persistent/etc
+      for f in ${lib.escapeShellArgs mutableUserFiles}; do
+        [ -e "/etc/$f" ] && [ ! -L "/etc/$f" ] || continue
+        if [ -e "/persistent/etc/$f" ] && ${pkgs.diffutils}/bin/cmp -s "/etc/$f" "/persistent/etc/$f"; then
+          continue
+        fi
+        tmp="$(${pkgs.coreutils}/bin/mktemp "/persistent/etc/.''${f}.XXXXXX")"
+        ${pkgs.coreutils}/bin/cp -a "/etc/$f" "$tmp"
+        ${pkgs.coreutils}/bin/mv -f "$tmp" "/persistent/etc/$f"
+      done
+    '';
+  in {
     preservation = {
       enable = true;
       preserveAt."/persistent" = {
@@ -87,8 +110,38 @@ _: {
       };
     };
 
+    system.activationScripts = lib.mkIf persistMutableUsers {
+      restoreMutableUsers = lib.stringAfter ["specialfs"] ''
+        if [ "''${NIXOS_ACTION:-}" != "dry-activate" ]; then
+          for f in ${lib.escapeShellArgs mutableUserFiles}; do
+            if [ ! -e "/etc/$f" ] && [ -e "/persistent/etc/$f" ]; then
+              ${pkgs.coreutils}/bin/cp -a "/persistent/etc/$f" "/etc/$f"
+            fi
+          done
+        fi
+      '';
+      users.deps = ["restoreMutableUsers"];
+      persistMutableUsers = lib.stringAfter ["users"] ''
+        [ "''${NIXOS_ACTION:-}" = "dry-activate" ] || ${syncMutableUsers}
+      '';
+    };
+
     systemd = {
       suppressedSystemUnits = ["systemd-machine-id-commit.service"];
+
+      paths.persist-mutable-users = lib.mkIf persistMutableUsers {
+        wantedBy = ["multi-user.target"];
+        pathConfig.PathChanged = map (f: "/etc/${f}") mutableUserFiles;
+      };
+
+      services.persist-mutable-users = lib.mkIf persistMutableUsers {
+        description = "Persist mutable user databases to /persistent/etc";
+        unitConfig.StartLimitIntervalSec = 0;
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = syncMutableUsers;
+        };
+      };
     };
   };
 }

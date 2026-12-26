@@ -10,7 +10,7 @@ _: {
       age.keyFile = "/persistent/etc/sops/age/keys.txt";
 
       secrets =
-        {
+        lib.optionalAttrs (!config.myConfig.user.mutable) {
           ${config.myConfig.user.passwordSecret}.neededForUsers = true;
         }
         // lib.optionalAttrs config.networking.networkmanager.enable {

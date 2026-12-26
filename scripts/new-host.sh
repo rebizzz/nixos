@@ -27,6 +27,13 @@ case "$profile_choice" in
 *) error "Invalid profile choice." ;;
 esac
 
+read -r -p "Allow mutable users/passwords (no sops key required)? (y/N): " mutable_choice
+mutable_block=""
+if [[ $mutable_choice =~ ^[Yy]$ ]]; then
+  mutable_block="
+        myConfig.user.mutable = true;"
+fi
+
 mapfile -t layouts < <(find "$FLAKE_ROOT/lib/disko" -maxdepth 1 -name "*.nix" ! -name "_*" -printf "%f\n" | sort)
 ((${#layouts[@]} > 0)) || error "No disko layouts found in $FLAKE_ROOT/lib/disko"
 
@@ -89,7 +96,7 @@ EOF
       ./_disko.nix
       ./_hardware.nix
       {
-        networking.hostName = "${host_name}";
+        networking.hostName = "${host_name}";${mutable_block}
       }
     ];
   };
@@ -135,7 +142,7 @@ EOF
       ./_disko.nix
       ./_hardware.nix
       ({config, ...}: {
-        networking.hostName = "${host_name}";
+        networking.hostName = "${host_name}";${mutable_block}
 
         home-manager = {
           extraSpecialArgs = {inherit inputs;};

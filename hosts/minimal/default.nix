@@ -7,6 +7,7 @@
       ./_hardware.nix
       {
         networking.hostName = "minimal";
+        myConfig.user.mutable = true;
       }
     ];
   };

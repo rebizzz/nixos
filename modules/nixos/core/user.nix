@@ -33,9 +33,19 @@ in {
         default = [];
         description = "Authorized SSH public keys for the primary user";
       };
+      mutable = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Allow mutable users and passwords instead of managing the primary user password via sops";
+      };
     };
 
-    config = {
+    config = let
+      isMutable = config.myConfig.user.mutable;
+      hasPasswordSecret =
+        !isMutable
+        && (config ? sops && config.sops.secrets ? ${config.myConfig.user.passwordSecret});
+    in {
       time.timeZone = "Asia/Kolkata";
       i18n.defaultLocale = "en_US.UTF-8";
       i18n.supportedLocales = ["en_US.UTF-8/UTF-8"];
@@ -43,7 +53,7 @@ in {
       programs.fish.enable = true;
 
       users = {
-        mutableUsers = false;
+        mutableUsers = isMutable;
 
         users.${userName} =
           {
@@ -53,7 +63,7 @@ in {
             shell = pkgs.fish;
             openssh.authorizedKeys.keys = config.myConfig.user.sshKeys;
           }
-          // lib.optionalAttrs (config ? sops && config.sops.secrets ? ${config.myConfig.user.passwordSecret}) {
+          // lib.optionalAttrs hasPasswordSecret {
             hashedPasswordFile = config.sops.secrets.${config.myConfig.user.passwordSecret}.path;
           };
       };
