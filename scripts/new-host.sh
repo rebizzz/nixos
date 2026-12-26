@@ -161,7 +161,7 @@ fi
 
 if [[ $use_mnt == true ]]; then
   info "Generating hardware config from /mnt..."
-  nixos-generate-config --no-filesystems --show-hardware-config --root /mnt >"$host_dir/_hardware.nix"
+  generate_hardware_config "$host_dir/_hardware.nix" /mnt
 else
   cat >"$host_dir/_hardware.nix" <<'EOF'
 {

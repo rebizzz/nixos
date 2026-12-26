@@ -41,7 +41,7 @@ if [[ $(nix_eval --json "$FLAKE_ROOT#nixosConfigurations.$selected_host.config.b
 fi
 
 age_key="/mnt/persistent/etc/sops/age/keys.txt"
-if [[ ! -f $age_key ]]; then
+if ! sudo test -f "$age_key"; then
   warn "sops-nix age key not found at $age_key."
   warn "Because mutableUsers = false and user password comes from sops, skipping this may lock out password login!"
   read -r -p "Continue anyway? (y/N): " confirm

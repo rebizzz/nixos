@@ -130,7 +130,7 @@ fi
 
 if [[ $write_hw == true ]]; then
   info "Generating hardware configuration into $hw_file..."
-  nixos-generate-config --no-filesystems --show-hardware-config --root /mnt >"$hw_file"
+  generate_hardware_config "$hw_file" /mnt
 fi
 
 if [[ $in_git == true ]]; then
@@ -138,7 +138,7 @@ if [[ $in_git == true ]]; then
 fi
 
 age_dest="/mnt/persistent/etc/sops/age/keys.txt"
-if [[ ! -f $age_dest ]]; then
+if ! sudo test -f "$age_dest"; then
   read -r -p "Path to sops age keys.txt to install (or leave blank to copy manually later): " age_src
   if [[ -n $age_src ]]; then
     [[ -f $age_src ]] || error "Age key file not found: $age_src"

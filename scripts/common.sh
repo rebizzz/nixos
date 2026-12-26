@@ -25,6 +25,22 @@ nix_eval() {
   nix --extra-experimental-features "nix-command flakes" eval "$@"
 }
 
+generate_hardware_config() {
+  local target_file="$1"
+  local root_dir="${2:-/mnt}"
+  local hw_out hw_tmp
+
+  hw_out="$(sudo nixos-generate-config --no-filesystems --show-hardware-config --root "$root_dir")"
+  [[ -n $hw_out ]] || error "Generated hardware configuration was empty."
+
+  hw_tmp="$(mktemp "${target_file}.XXXXXX")"
+  if printf '%s\n' "$hw_out" >"$hw_tmp" && chmod 0644 "$hw_tmp" && mv "$hw_tmp" "$target_file"; then
+    return 0
+  fi
+  rm -f "$hw_tmp"
+  error "Failed to write hardware configuration to $target_file."
+}
+
 discover_hosts() {
   local flake_ref="${1:-${FLAKE_ROOT:-.}}"
   local json
