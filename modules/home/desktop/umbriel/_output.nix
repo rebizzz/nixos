@@ -1,20 +1,36 @@
 _: {
   programs.umbriel.settings.output = {
     "eDP-1" = {
+      focus_at_startup = true;
       vrr = "disabled";
-      direct_scanout = false;
+      direct_scanout = true;
       workspaces = "dynamic";
     };
     "DP-1" = {
-      vrr = "fullscreen";
+      vrr = "fullscreen_any";
+      tearing = true;
+      hdr = "auto";
+      bit_depth = 10;
+      color_profile = "edid";
+      sdr_gamut = "srgb";
       workspaces = "dynamic";
     };
     "DP-2" = {
-      vrr = "fullscreen";
+      vrr = "fullscreen_any";
+      tearing = true;
+      hdr = "auto";
+      bit_depth = 10;
+      color_profile = "edid";
+      sdr_gamut = "srgb";
       workspaces = "dynamic";
     };
     "HDMI-A-1" = {
-      vrr = "fullscreen";
+      vrr = "fullscreen_any";
+      tearing = true;
+      hdr = "auto";
+      bit_depth = 10;
+      color_profile = "edid";
+      sdr_gamut = "srgb";
       workspaces = "dynamic";
     };
   };

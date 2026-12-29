@@ -29,10 +29,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    umbriel = {
-      url = "github:noctalia-dev/umbriel/cachix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # Intentionally unfollowed so umbriel + portal match noctalia.cachix.org cache artifacts
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
 
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
@@ -54,9 +52,11 @@
   nixConfig = {
     extra-substituters = [
       "https://nix-community.cachix.org"
+      "https://noctalia.cachix.org"
     ];
     extra-trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
     ];
   };
 }

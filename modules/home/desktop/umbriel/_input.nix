@@ -1,6 +1,8 @@
 _: {
   programs.umbriel.settings.input = {
     middle_click_paste = false;
+    tiled_edge_resize = true;
+    mod_right_double_click = "maximize";
 
     keyboard = {
       layout = "us";
@@ -11,9 +13,25 @@ _: {
 
     touchpad = {
       tap = true;
+      tap_and_drag = true;
       natural_scroll = true;
       disable_while_typing = true;
-      scroll_factor = 0.5;
+      click_method = "clickfinger";
+      scroll_factor = 0.6;
+      gestures = {
+        three_finger = {
+          up = "workspaces";
+          down = "workspaces";
+          left = "workspaces";
+          right = "workspaces";
+        };
+        four_finger = {
+          up = "overview";
+          down = "overview_spread";
+          left = "none";
+          right = "none";
+        };
+      };
     };
 
     mouse = {
@@ -28,6 +46,11 @@ _: {
       hide_timeout_ms = 30000;
     };
 
-    focus.follows_mouse = "sloppy";
+    focus = {
+      follows_mouse = "sloppy";
+      follows_mouse_max_scroll = 0.5;
+      hover_raises = true;
+      hover_raise_delay_ms = 250;
+    };
   };
 }

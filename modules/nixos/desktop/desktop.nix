@@ -1,9 +1,11 @@
-_: {
+{inputs, ...}: {
   flake.modules.nixos.desktop = {
     pkgs,
     config,
     ...
   }: {
+    imports = [inputs.umbriel.nixosModules.default];
+
     services.flatpak.enable = true;
 
     programs = {
@@ -35,5 +37,8 @@ _: {
       pkgs.dex
       pkgs.wl-clipboard
     ];
+
+    # Allow Umbriel to request SCHED_RR priority 1 so the cursor stays smooth under heavy CPU load.
+    systemd.services."user@".serviceConfig.LimitRTPRIO = 1;
   };
 }

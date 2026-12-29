@@ -1,12 +1,7 @@
-_: let
-  web = "brave-origin.desktop";
-  image = "org.gnome.Loupe.desktop";
-  av = "org.kde.haruna.desktop";
-  doc = "org.gnome.Papers.desktop";
-  archive = "org.gnome.FileRoller.desktop";
-  files = "thunar.desktop";
-in {
-  flake.modules.homeManager.mime = _: {
+_: {
+  flake.modules.homeManager.mime = {lib, ...}: let
+    mkAssocs = desktop: types: lib.genAttrs types (_: desktop);
+  in {
     xdg = {
       userDirs = {
         enable = true;
@@ -15,60 +10,70 @@ in {
       mime.enable = true;
       mimeApps = {
         enable = true;
-        defaultApplications = {
-          "inode/directory" = files;
-          "text/html" = web;
-          "application/xhtml+xml" = web;
-          "x-scheme-handler/http" = web;
-          "x-scheme-handler/https" = web;
-          "x-scheme-handler/about" = web;
-          "x-scheme-handler/unknown" = web;
-          "image/png" = image;
-          "image/jpeg" = image;
-          "image/gif" = image;
-          "image/webp" = image;
-          "image/bmp" = image;
-          "image/tiff" = image;
-          "image/svg+xml" = image;
-          "image/heif" = image;
-          "image/heic" = image;
-          "image/avif" = image;
-          "image/jxl" = image;
-          "image/x-icon" = image;
-          "application/pdf" = doc;
-          "application/postscript" = doc;
-          "application/epub+zip" = doc;
-          "image/vnd.djvu" = doc;
-          "application/zip" = archive;
-          "application/x-tar" = archive;
-          "application/gzip" = archive;
-          "application/x-compressed-tar" = archive;
-          "application/x-bzip2" = archive;
-          "application/x-bzip-compressed-tar" = archive;
-          "application/x-xz" = archive;
-          "application/x-xz-compressed-tar" = archive;
-          "application/x-7z-compressed" = archive;
-          "application/vnd.rar" = archive;
-          "application/x-rar-compressed" = archive;
-          "video/mp4" = av;
-          "video/x-matroska" = av;
-          "video/webm" = av;
-          "video/quicktime" = av;
-          "video/x-msvideo" = av;
-          "video/mpeg" = av;
-          "video/x-flv" = av;
-          "video/3gpp" = av;
-          "video/ogg" = av;
-          "audio/mpeg" = av;
-          "audio/flac" = av;
-          "audio/wav" = av;
-          "audio/x-wav" = av;
-          "audio/ogg" = av;
-          "audio/aac" = av;
-          "audio/mp4" = av;
-          "audio/x-m4a" = av;
-          "audio/opus" = av;
-        };
+        defaultApplications = lib.mergeAttrsList [
+          {"inode/directory" = "thunar.desktop";}
+          (mkAssocs "brave-origin.desktop" [
+            "text/html"
+            "application/xhtml+xml"
+            "x-scheme-handler/http"
+            "x-scheme-handler/https"
+            "x-scheme-handler/about"
+            "x-scheme-handler/unknown"
+          ])
+          (mkAssocs "org.gnome.Loupe.desktop" [
+            "image/png"
+            "image/jpeg"
+            "image/gif"
+            "image/webp"
+            "image/bmp"
+            "image/tiff"
+            "image/svg+xml"
+            "image/heif"
+            "image/heic"
+            "image/avif"
+            "image/jxl"
+            "image/x-icon"
+          ])
+          (mkAssocs "org.gnome.Papers.desktop" [
+            "application/pdf"
+            "application/postscript"
+            "application/epub+zip"
+            "image/vnd.djvu"
+          ])
+          (mkAssocs "org.gnome.FileRoller.desktop" [
+            "application/zip"
+            "application/x-tar"
+            "application/gzip"
+            "application/x-compressed-tar"
+            "application/x-bzip2"
+            "application/x-bzip-compressed-tar"
+            "application/x-xz"
+            "application/x-xz-compressed-tar"
+            "application/x-7z-compressed"
+            "application/vnd.rar"
+            "application/x-rar-compressed"
+          ])
+          (mkAssocs "org.kde.haruna.desktop" [
+            "video/mp4"
+            "video/x-matroska"
+            "video/webm"
+            "video/quicktime"
+            "video/x-msvideo"
+            "video/mpeg"
+            "video/x-flv"
+            "video/3gpp"
+            "video/ogg"
+            "audio/mpeg"
+            "audio/flac"
+            "audio/wav"
+            "audio/x-wav"
+            "audio/ogg"
+            "audio/aac"
+            "audio/mp4"
+            "audio/x-m4a"
+            "audio/opus"
+          ])
+        ];
       };
     };
   };

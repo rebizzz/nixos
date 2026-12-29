@@ -1,5 +1,9 @@
 _: {
-  flake.modules.homeManager.noctalia = {config, ...}: let
+  flake.modules.homeManager.noctalia = {
+    config,
+    lib,
+    ...
+  }: let
     homeDir = config.home.homeDirectory;
     screenshotsDir = "${homeDir}/Pictures/Screenshots";
     wallpapersDir = "${homeDir}/Pictures/Wallpapers";
@@ -13,6 +17,13 @@ _: {
       opacity = 1.0;
       padding = 6.0;
     };
+    mkPeekWidget = type: extra:
+      {
+        inherit type;
+        peek = true;
+        glyph_position = "after";
+      }
+      // extra;
   in {
     programs.noctalia = {
       enable = true;
@@ -44,8 +55,9 @@ _: {
 
         shell = {
           polkit_agent = true;
+          umbriel_audio_provider_enabled = true;
           greeter_sync.auto_sync = true;
-          telemetry_enabled = true;
+          telemetry_enabled = false;
           screen_time_enabled = true;
           settings_show_advanced = false;
           password_style = "random";
@@ -68,6 +80,7 @@ _: {
             app_grid = true;
             auto_paste = "ctrl_v";
             compact = true;
+            show_app_actions = true;
           };
 
           screenshot = {
@@ -86,6 +99,13 @@ _: {
 
         notification = {
           history_retention_hours = 5;
+          follow_focused_output = true;
+          max_visible = 4;
+          newest_on_edge = true;
+        };
+
+        osd = {
+          follow_focused_output = true;
         };
 
         theme = {
@@ -109,17 +129,23 @@ _: {
           directory = wallpapersDir;
           default.path = "${wallpapersDir}/nature/night_arctic.jpg";
           last.path = "${wallpapersDir}/nature/night_arctic.jpg";
+          automation = {
+            enabled = true;
+            interval_seconds = 1800;
+            order = "random";
+            recursive = false;
+            pause_on_fullscreen = true;
+          };
         };
 
-        backdrop = {
-          enabled = true;
-          blur_intensity = 0.5;
-          tint_intensity = 0.3;
-        };
+        # Only used by compositors like niri; Umbriel renders its own overview backdrop
+        backdrop.enabled = false;
 
         lockscreen = {
           enabled = true;
           blurred_desktop = true;
+          dnd = true;
+          grace_period_seconds = 3;
           blur_intensity = 0.5;
           tint_intensity = 0.3;
         };
@@ -128,14 +154,10 @@ _: {
           enabled = true;
         };
 
-        desktop_widgets = {
-          enabled = true;
-        };
+        desktop_widgets.enabled = false;
 
-        hot_corners = {
-          enabled = false;
-          top_left.action = "launcher";
-        };
+        # Umbriel owns top-left hot corner (overview-open)
+        hot_corners.enabled = false;
 
         weather = {
           enabled = true;
@@ -186,38 +208,49 @@ _: {
 
         location.auto_locate = true;
 
-        shell.session.actions = [
-          {
-            action = "lock";
-            enabled = true;
-          }
-          {
-            action = "logout";
-            enabled = true;
-          }
-          {
-            action = "suspend";
-            enabled = true;
-          }
-          {
-            action = "command";
-            label = "Hibernate";
-            glyph = "hibernate";
-            command = "systemctl hibernate";
-            variant = "default";
-          }
-          {
-            action = "reboot";
-            enabled = true;
-            countdown_seconds = 3;
-          }
-          {
-            action = "shutdown";
-            enabled = true;
-            variant = "destructive";
-            countdown_seconds = 5;
-          }
-        ];
+        shell.session = {
+          grid = true;
+          grid_columns = 3;
+          actions = [
+            {
+              action = "lock";
+              enabled = true;
+              shortcut = "1";
+            }
+            {
+              action = "logout";
+              enabled = true;
+              shortcut = "2";
+            }
+            {
+              action = "suspend";
+              enabled = true;
+              shortcut = "3";
+              lockscreen_shortcut = "Escape";
+            }
+            {
+              action = "command";
+              label = "Hibernate";
+              glyph = "hibernate";
+              command = "systemctl hibernate";
+              variant = "default";
+              shortcut = "4";
+            }
+            {
+              action = "reboot";
+              enabled = true;
+              countdown_seconds = 3;
+              shortcut = "5";
+            }
+            {
+              action = "shutdown";
+              enabled = true;
+              variant = "destructive";
+              countdown_seconds = 5;
+              shortcut = "6";
+            }
+          ];
+        };
 
         control_center.shortcuts = [
           {type = "wifi";}
@@ -247,67 +280,57 @@ _: {
           ];
           capsule_group = [
             (mkCapsuleGroup "g1" false "end" ["bluetooth" "udiskie"])
-            (mkCapsuleGroup "g2" true "start" ["volume" "brightness" "spacer_1"])
-            (mkCapsuleGroup "g3" true "start" ["session" "control-center" "spacer_1"])
+            (mkCapsuleGroup "g2" true "start" ["volume" "brightness"])
+            (mkCapsuleGroup "g3" true "start" ["session" "control-center"])
             (mkCapsuleGroup "g4" true "start" ["network" "network_tx" "network_rx"])
             (mkCapsuleGroup "g5" false "end" ["cpu" "ram" "temp"])
-            (mkCapsuleGroup "g6" true "start" ["battery" "power_profile" "spacer_1"])
+            (mkCapsuleGroup "g6" true "start" ["battery" "power_profile"])
           ];
         };
 
-        widget = {
-          clock = {
-            type = "clock";
-            format = "{:%H:%M %a, %b %d}";
-          };
-          media = {
-            type = "media";
-            hide_when_no_media = true;
-          };
-          bluetooth = {
-            type = "bluetooth";
-            hide_when_no_connected_device = true;
-          };
-          privacy = {
-            type = "privacy";
-            hide_inactive = true;
-          };
-          screen_recorder = {
-            type = "noctalia/screen_recorder:recorder";
-          };
-          udiskie = {
-            type = "aristides/udiskie:status";
-            hide_when_empty = true;
-            show_count = true;
-          };
-          network_tx = {
+        widget =
+          {
+            clock = {
+              type = "clock";
+              format = "{:%H:%M %a, %b %d}";
+            };
+            media = {
+              type = "media";
+              hide_when_no_media = true;
+              hide_when_idle = true;
+              circular_album_art = true;
+              art_size = 20;
+              title_scroll = "while_playing";
+            };
+            bluetooth = mkPeekWidget "bluetooth" {hide_when_no_connected_device = true;};
+            volume = mkPeekWidget "volume" {};
+            brightness = mkPeekWidget "brightness" {};
+            battery = mkPeekWidget "battery" {};
+            network = mkPeekWidget "network" {};
+            privacy = {
+              type = "privacy";
+              hide_inactive = true;
+            };
+            screen_recorder = {
+              type = "noctalia/screen_recorder:recorder";
+            };
+            udiskie = {
+              type = "aristides/udiskie:status";
+              hide_when_empty = true;
+              show_count = true;
+            };
+            lock_keys = {
+              display = "full";
+              hide_when_off = true;
+            };
+            nix-monitor = {
+              type = "avivbintangaringga/nix-monitor:nix-monitor";
+              show_text = false;
+            };
+          }
+          // lib.genAttrs ["network_tx" "network_rx" "cpu" "ram" "temp"] (_: {
             visualization = "none";
-          };
-          network_rx = {
-            visualization = "none";
-          };
-          cpu = {
-            visualization = "none";
-          };
-          ram = {
-            visualization = "none";
-          };
-          temp = {
-            visualization = "none";
-          };
-          lock_keys = {
-            display = "full";
-            hide_when_off = true;
-          };
-          taskbar = {
-            group_by_workspace = true;
-          };
-          nix-monitor = {
-            type = "avivbintangaringga/nix-monitor:nix-monitor";
-            show_text = false;
-          };
-          spacer_1 = {type = "spacer";};
-        };
+          });
 
         plugin_settings = {
           "noctalia/screen_recorder" = {
