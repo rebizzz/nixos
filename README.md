@@ -45,18 +45,21 @@ Files starting with `_` are ignored by `import-tree` and imported explicitly whe
 
 ## Install
 
+On a NixOS ISO, connect to the network (e.g. `nmtui`), clone the repo into a temporary path, and enter the dev shell (includes `just`, `jq`, `fzf`, `sbctl`, `rsync`, and the linters):
+
 ```bash
-# 1. Boot the NixOS ISO, connect to Wi-Fi, clone this repo and enter the dev shell
 git clone https://github.com/rebizzz/nixos /tmp/nixos && cd /tmp/nixos
 nix develop
 
 # 2. Scaffold a host if needed, partition disks, generate _hardware.nix, and place the age key
 just new-host <host>
-just disko
+just disko --host <host>
 
 # 3. Install & reboot (use `minimal` first on low-RAM ISOs, then switch after booting)
-just install && sudo reboot
+just install --host <host> && sudo reboot
 ```
+
+Every script has interactive prompts, `--help` for flags, and a `--dry-run` preview. `just new-host`, `just disko`, and `just install` prompt for missing values, show a summary before destructive steps, and require typing `YES` (or `--yes` for automation). See [scripts/README.md](scripts/README.md) for the full flow, environment variables, and recovery commands.
 
 For remote Linux boxes or VPSes over SSH:
 
@@ -67,14 +70,18 @@ just anywhere <host> root@<ip>
 Day to day (`direnv` loads the default dev shell):
 
 ```bash
-just switch   # nh os switch .
-just rebuild  # check + auto-detect host + switch
-just secret   # enter the sops/age shell
-just check    # nix flake check --no-build
-just fmt      # alejandra
-just update   # nix flake update
-just gc       # collect generations > 30d
+just rebuild               # check flake + auto-detect host + switch with nh
+just rebuild --dry-run     # print the plan without checking/switching
+just rebuild --host <name> # check flake + switch a specific host
+just switch                # nh os switch . directly
+just secret              # enter the sops/age shell
+just check               # nix flake check --no-build
+just fmt                 # alejandra
+just update              # nix flake update
+just gc                  # collect generations > 30d
 ```
+
+Troubleshooting and recovery (mounts, stale LUKS config, age keys, lockout, Secure Boot) are collected in [scripts/README.md](scripts/README.md#recovery--troubleshooting).
 
 [MIT](LICENSE) — built on [dendritic][dendritic] & [NixOS & Flakes Book](https://nixos-and-flakes.thiscute.world/).
 

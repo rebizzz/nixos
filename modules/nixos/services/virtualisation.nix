@@ -21,6 +21,8 @@ _: {
       };
     };
 
+    networking.firewall.trustedInterfaces = ["virbr0"];
+
     users.users.${config.myConfig.user.name}.extraGroups = [
       "libvirtd"
       "kvm"

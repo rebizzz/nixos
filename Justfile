@@ -12,17 +12,17 @@ boot *args:
 build *args:
     if command -v nh >/dev/null; then nh os build . {{args}}; else nixos-rebuild build --flake . {{args}}; fi
 
-rebuild:
-    bash ./scripts/rebuild.sh
+rebuild *args:
+    bash ./scripts/rebuild.sh {{args}}
 
 new-host *args:
     bash ./scripts/new-host.sh {{args}}
 
-disko:
-    bash ./scripts/disko.sh
+disko *args:
+    bash ./scripts/disko.sh {{args}}
 
-install:
-    bash ./scripts/install.sh
+install *args:
+    bash ./scripts/install.sh {{args}}
 
 anywhere host target *args="":
     nix run github:nix-community/nixos-anywhere -- {{args}} --flake .#{{host}} {{target}}

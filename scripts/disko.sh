@@ -5,150 +5,335 @@ FLAKE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/common.sh
 source "$FLAKE_ROOT/scripts/common.sh"
 
-LAST_DISK_HOST_FILE="/tmp/.last-disko-host"
-key_dir=""
-key_file=""
-disko_file=""
-in_git=false
+usage() {
+  cat <<'EOF'
+Usage: disko.sh [OPTIONS]
 
-if command -v git &>/dev/null && git -C "$FLAKE_ROOT" rev-parse --is-inside-work-tree &>/dev/null; then
-  in_git=true
-fi
+Partition, format, and mount a host's configured disk, then generate
+_hardware.nix and optionally stage the sops age key.
 
-cleanup() {
-  if [[ -n $disko_file && -f $disko_file ]] && grep -q 'host\.disk\.luksPasswordFile' "$disko_file"; then
-    sed -i '/host\.disk\.luksPasswordFile/d' "$disko_file"
-    if [[ $in_git == true ]]; then
-      git -C "$FLAKE_ROOT" add "$disko_file" >/dev/null 2>&1 || true
+Options:
+  --host <name>        Host to prepare (default: prompt, last prepared host)
+  --device <path>      Override target block device (default: prompt/current)
+  --age-key <file>     Copy sops age keys.txt to /mnt/persistent/etc/sops/age/keys.txt
+  -y, --yes            Assume yes for confirmations (non-interactive defaults)
+  -n, --dry-run        Validate everything and print the plan without changing disks/files
+  -v, --verbose        Stream command output instead of hiding it
+  -h, --help           Show this help
+
+Warning: this DESTROYS all data on the selected disk. The host must already
+exist under hosts/<name>/ (use 'just new-host' first) and /mnt must be unmounted.
+EOF
+}
+
+host_arg='' device_arg='' age_src='' age_arg_set=0
+while (($# > 0)); do
+  case "$1" in
+  -h | --help)
+    usage; exit 0
+    ;;
+  -y | --yes) ASSUME_YES=1 ;;
+  -n | --dry-run) DRY_RUN=1 ;;
+  -v | --verbose) UI_VERBOSE=1 ;;
+  --host)
+    [[ $# -ge 2 ]] || fail "--host requires a host name."
+    host_arg="$2"; shift
+    ;;
+  --device)
+    [[ $# -ge 2 ]] || fail "--device requires a block device path."
+    device_arg="$2"; shift
+    ;;
+  --age-key)
+    [[ $# -ge 2 ]] || fail "--age-key requires a file path."
+    age_src="$2"
+    age_arg_set=1; shift
+    ;;
+  -*) fail "Unknown option: $1" "Run 'scripts/disko.sh --help' for usage." ;;
+  *) fail "Unexpected argument: $1" "Run 'scripts/disko.sh --help' for usage." ;;
+  esac
+  shift
+done
+
+# ---------------------------------------------------------------------------
+# LUKS temporary config handling
+# ---------------------------------------------------------------------------
+base_backup='' luks_active=0 disko_file=''
+restore_disko_base() {
+  if ((luks_active == 0)); then return 0; fi
+  local mode tmp
+  if [[ -n $base_backup && -f $base_backup && -f $disko_file ]]; then
+    mode="$(stat -c '%a' "$disko_file" 2>/dev/null || printf '644')"
+    make_temp_near tmp "$disko_file"
+    if cp -- "$base_backup" "$tmp" && chmod "$mode" "$tmp" && mv -f -- "$tmp" "$disko_file"; then
+      cleanup_untrack "$tmp"
+      info "Restored $disko_file (temporary LUKS key path removed)."
+    else
+      rm -f -- "$tmp"
+      cleanup_untrack "$tmp"
+      warn "Could not restore $disko_file; remove host.disk.luksPasswordFile manually."
     fi
+  else
+    warn "Missing backup of $disko_file; remove host.disk.luksPasswordFile manually."
   fi
-  if [[ -n $key_dir && -d $key_dir ]]; then
-    rm -rf "$key_dir"
-    info "Cleaned up temporary LUKS key."
+  luks_active=0
+}
+disko_cleanup() { restore_disko_base; }
+cleanup_register disko_cleanup
+
+set_disko_option() {
+  local file="$1" option="$2" value="$3" mode tmp
+  mode="$(stat -c '%a' "$file")"
+  make_temp_near tmp "$file"
+  if grep -qE "^[[:space:]]*host\.disk\.${option}[[:space:]]*=" "$file"; then
+    sed -E "s|^([[:space:]]*host\.disk\.${option}[[:space:]]*=[[:space:]]*).*|\1\"${value}\";|" "$file" >"$tmp"
+  else
+    awk -v line="  host.disk.${option} = \"${value}\";" '
+      { lines[NR] = $0; if ($0 ~ /^[[:space:]]*}[[:space:]]*$/) last = NR }
+      END {
+        if (!last) last = NR + 1
+        for (i = 1; i <= NR; i++) {
+          if (i == last) print line
+          print lines[i]
+        }
+        if (last == NR + 1) print line
+      }
+    ' "$file" >"$tmp"
+  fi
+  chmod "$mode" "$tmp"
+  mv -f -- "$tmp" "$file"
+  cleanup_untrack "$tmp"
+}
+
+check_disk_available() {
+  local dev="$1" path type rest used=() blocked=()
+  while IFS=' ' read -r path type rest; do
+    [[ -n ${path:-} ]] || continue
+    if [[ -n ${rest:-} ]]; then
+      used+=("$path -> ${rest//\\x0a/, }")
+    elif [[ $type == crypt || $type == lvm ]]; then
+      blocked+=("$path ($type mapping active)")
+    fi
+  done < <(lsblk -nr -o PATH,TYPE,MOUNTPOINTS "$dev" 2>/dev/null || true)
+  if ((${#used[@]} > 0 || ${#blocked[@]} > 0)); then
+    local details=""
+    local item
+    for item in "${used[@]}" "${blocked[@]}"; do
+      [[ -n $details ]] && details+="; "
+      details+="$item"
+    done
+    fail "Target disk $dev is in use: $details" \
+      "Unmount installer/target mounts first (sudo umount -R $MNT_ROOT) and close active mappings (sudo cryptsetup close <name>, sudo vgchange -an <vg>)." \
+      "Then re-run: just disko --host $selected_host --device $dev"
   fi
 }
-trap cleanup EXIT
 
-require_cmds nix jq lsblk nixos-generate-config
+ui_banner "NixOS disk preparation" "Declarative disko layout + host hardware config"
 
-selected_host="$(select_host "Select target host to partition and prepare:" "$FLAKE_ROOT")"
+step 1 6 "Preflight checks"
+require_cmds nix jq lsblk mountpoint nixos-generate-config stat awk sed
+require_sudo
+
+if [[ -n $device_arg ]]; then
+  if ! msg="$(validate_block_device "$device_arg")"; then fail "$msg" "Pass a valid block device with --device."; fi
+  device_arg="$(normalize_device "$device_arg")"
+fi
+if ((age_arg_set)); then
+  if ! msg="$(validate_existing_file "$age_src")"; then fail "$msg" "Pass a readable keys.txt with --age-key."; fi
+fi
+if mountpoint -q "$MNT_ROOT" 2>/dev/null; then
+  fail "$MNT_ROOT is already mounted." "Unmount it first: sudo umount -R $MNT_ROOT" "Then re-run 'just disko --host $([[ -n $host_arg ]] && printf '%s' "$host_arg" || printf '<host>')'."
+fi
+
+discover_hosts "$FLAKE_ROOT"
+if [[ -n $host_arg ]]; then
+  host_in_list "$host_arg" || fail "Host '$host_arg' not found in flake." "Available hosts: ${DISCOVERED_HOSTS[*]}"
+  selected_host="$host_arg"
+else
+  default_host=""
+  last_host="$(read_last_disko_host)"
+  if [[ -n $last_host ]] && host_in_list "$last_host"; then
+    default_host="$last_host"
+  elif ((ASSUME_YES == 0)); then
+    current="$(uname -n)"
+    if host_in_list "$current"; then default_host="$current"; fi
+  fi
+  choose_host selected_host "Select target host to partition and prepare:" "$default_host" "$FLAKE_ROOT" || abort "Disk preparation cancelled."
+fi
 
 host_dir="$FLAKE_ROOT/hosts/$selected_host"
 disko_file="$host_dir/_disko.nix"
-[[ -f $disko_file ]] || error "Missing $disko_file"
+[[ -f $disko_file ]] || fail "Missing $disko_file" "Create the host first with: just new-host $selected_host"
 
-echo
-lsblk -d -o NAME,SIZE,MODEL,TYPE
-echo
-info "Current $disko_file:"
-cat "$disko_file"
-echo
+step 2 6 "Host & target disk"
+host_json=''
+disko_apply='c: { device = c.host.disk.device; mutable = c.myConfig.user.mutable; usesLuks = let scan = x: if !(builtins.isAttrs x) then false else (x ? type && x.type == "luks") || (x ? content && scan x.content) || (x ? partitions && builtins.any scan (builtins.attrValues x.partitions)) || (x ? lvs && builtins.any scan (builtins.attrValues x.lvs)); in builtins.any scan (builtins.attrValues (c.disko.devices.disk or {})); }'
+eval_flake host_json "configuration for host $selected_host" --json \
+  "$FLAKE_ROOT#nixosConfigurations.$selected_host.config" --apply "$disko_apply"
+current_device="$(jq -r '.device' <<<"$host_json")"
+[[ -n $current_device && $current_device != null ]] || fail "Host $selected_host does not define host.disk.device." "Ensure hosts/$selected_host/_disko.nix imports a layout from lib/disko/."
+if ! msg="$(validate_device_path "$current_device")"; then fail "Invalid host.disk.device in hosts/$selected_host/_disko.nix: $msg"; fi
 
-read -r -p "Override disk device (leave blank to keep current)? " new_device
-if [[ -n $new_device ]]; then
-  [[ $new_device == /* ]] || new_device="/dev/$new_device"
-  [[ -b $new_device ]] || error "Block device not found: $new_device"
-  escaped_device="${new_device//\\/\\\\}"
-  escaped_device="${escaped_device//&/\\&}"
-  escaped_device="${escaped_device//|/\\|}"
-  if grep -q 'host\.disk\.device' "$disko_file"; then
-    sed -i "s|host\.disk\.device = \".*\";|host.disk.device = \"${escaped_device}\";|" "$disko_file"
-  else
-    sed -i "$ i\\  host.disk.device = \"${escaped_device}\";" "$disko_file"
-  fi
+uses_luks="$(jq -r '.usesLuks' <<<"$host_json")"
+mutable_users="$(jq -r '.mutable' <<<"$host_json")"
+
+muted "Available disks:"
+lsblk -d -o NAME,SIZE,MODEL,TYPE >&2 || true
+
+if [[ -n $device_arg ]]; then
+  target_device="$device_arg"
+elif ((ASSUME_YES)); then
+  if ! msg="$(validate_block_device "$current_device")"; then fail "$msg" "Pass --device /dev/... to choose a different disk."; fi
+  target_device="$(normalize_device "$current_device")"
+else
+  ask_input target_device "Target disk device" "$current_device" validate_block_device
+  target_device="$(normalize_device "$target_device")"
+fi
+if ! msg="$(validate_block_device "$target_device")"; then fail "$msg" "Choose an available block device with --device /dev/..."; fi
+target_device="$(normalize_device "$target_device")"
+check_disk_available "$target_device"
+disk_desc="$(lsblk -dn -o SIZE,MODEL "$target_device" 2>/dev/null | head -n 1 || true)"
+disk_desc="$(_trim "${disk_desc:-unknown size}")"
+
+device_changed=0
+if [[ $target_device != "$current_device" ]]; then
+  device_changed=1
 fi
 
-if [[ $in_git == true ]]; then
-  git -C "$FLAKE_ROOT" add "$disko_file"
-fi
-
-uses_luks=false
-if nix_eval --json "$FLAKE_ROOT#nixosConfigurations.$selected_host.config.disko.devices" 2>/dev/null |
-  jq -e '.. | objects | select(.type? == "luks")' >/dev/null; then
-  uses_luks=true
-fi
-
-if [[ $uses_luks == true ]]; then
-  echo -e "${RED}LUKS encryption detected. Set the disk encryption passphrase:${NC}"
-  key_dir="$(mktemp -d)"
-  chmod 700 "$key_dir"
-  key_file="$key_dir/secret.key"
-
-  while true; do
-    read -r -s -p "Enter LUKS passphrase: " luks_pass
-    echo
-    read -r -s -p "Confirm LUKS passphrase: " luks_pass_confirm
-    echo
-    if [[ -z $luks_pass ]]; then
-      warn "Passphrase cannot be empty."
-    elif [[ $luks_pass != "$luks_pass_confirm" ]]; then
-      warn "Passphrases do not match. Try again."
-    else
-      (
-        umask 077
-        printf '%s' "$luks_pass" >"$key_file"
-      )
-      success "Temporary LUKS key prepared."
-      break
-    fi
-  done
-
-  if ! grep -q 'host\.disk\.luksPasswordFile' "$disko_file"; then
-    sed -i "$ i\\  host.disk.luksPasswordFile = \"${key_file}\";" "$disko_file"
-  fi
-  if [[ $in_git == true ]]; then
-    git -C "$FLAKE_ROOT" add "$disko_file"
-  fi
-fi
-
-disko_rev="$(jq -r '.nodes.disko.locked.rev // empty' "$FLAKE_ROOT/flake.lock")"
-disko_flake="github:nix-community/disko${disko_rev:+/$disko_rev}"
-
-echo
-echo -e "${RED}--- CRITICAL: FINAL CONFIRMATION ---${NC}"
-echo -e "Target Host:  ${YELLOW}$selected_host${NC}"
-echo -e "Disko Config: ${YELLOW}$disko_file${NC}"
-warn "This will DESTROY all data on the configured target disk!"
-read -r -p "Type 'YES' to proceed: " final_confirm
-[[ $final_confirm == "YES" ]] || error "Aborted by user."
-
-info "Running disko ($disko_flake) for $selected_host..."
-sudo nix --extra-experimental-features "nix-command flakes" run "$disko_flake" -- \
-  --mode destroy,format,mount --flake "$FLAKE_ROOT#$selected_host"
-
-if grep -q 'host\.disk\.luksPasswordFile' "$disko_file"; then
-  sed -i '/host\.disk\.luksPasswordFile/d' "$disko_file"
+step 3 6 "Encryption, keys & review"
+luks_pass=''
+if [[ $uses_luks == true ]] && ((DRY_RUN == 0)); then
+  ask_secret luks_pass "Enter LUKS passphrase" 1
 fi
 
 hw_file="$host_dir/_hardware.nix"
 write_hw=true
 if [[ -f $hw_file ]]; then
-  warn "$hw_file already exists and may contain custom hardware tuning."
-  read -r -p "Overwrite $hw_file from /mnt? (y/N): " overwrite_hw
-  [[ $overwrite_hw =~ ^[Yy]$ ]] || write_hw=false
-fi
-
-if [[ $write_hw == true ]]; then
-  info "Generating hardware configuration into $hw_file..."
-  generate_hardware_config "$hw_file" /mnt
-fi
-
-if [[ $in_git == true ]]; then
-  git -C "$FLAKE_ROOT" add "$disko_file" "$hw_file"
-fi
-
-age_dest="/mnt/persistent/etc/sops/age/keys.txt"
-if ! sudo test -f "$age_dest"; then
-  read -r -p "Path to sops age keys.txt to install (or leave blank to copy manually later): " age_src
-  if [[ -n $age_src ]]; then
-    [[ -f $age_src ]] || error "Age key file not found: $age_src"
-    sudo install -Dm600 "$age_src" "$age_dest"
-    success "Installed sops age key to $age_dest"
-  else
-    warn "Remember to copy your age key to $age_dest before running 'just install'."
+  if ((ASSUME_YES)); then
+    warn "Existing $hw_file will be overwritten (--yes)."
+  elif ! confirm "Overwrite existing $hw_file with fresh hardware config?" N "It may contain custom hardware tuning."; then
+    write_hw=false
   fi
 fi
 
-printf '%s\n' "$selected_host" >"$LAST_DISK_HOST_FILE"
-lsblk
-success "Disk prep for $selected_host complete. Run 'just install' next."
+if ((age_arg_set == 0)); then
+  if ((DRY_RUN == 0)) && ((ASSUME_YES == 0)); then
+    ask_input age_src "Path to sops age keys.txt to install (blank = copy later)" "" validate_optional_file
+  fi
+fi
+if [[ -n $age_src ]] && ! msg="$(validate_existing_file "$age_src")"; then
+  fail "$msg" "Pass a readable keys.txt with --age-key."
+fi
+
+age_required=false
+[[ $mutable_users == false ]] && age_required=true
+if [[ $age_required == true && -z $age_src ]] && ((DRY_RUN == 0)); then
+  warn "Host $selected_host has mutable users disabled; the sops age key is needed before 'just install'."
+  if ((ASSUME_YES == 0)) && ! confirm "Continue disk prep without staging the age key now?" N "You can copy it after partitioning, before running 'just install'."; then
+    abort "Disk preparation cancelled; no files or disks were changed."
+  fi
+fi
+
+summary_lines=(
+  "Host=$selected_host"
+  "Disko config=hosts/$selected_host/_disko.nix"
+  "Target disk=$target_device ($disk_desc)"
+  "Encryption=$([[ $uses_luks == true ]] && printf 'LUKS (passphrase required)' || printf 'none')"
+  "Age key=$([[ -n $age_src ]] && printf '%s -> %s' "$age_src" "$AGE_KEY_DEST" || printf 'not staged')"
+  "Hardware=$([[ $write_hw == true ]] && { [[ -f $hw_file ]] && printf 'regenerate (overwrite)' || printf 'generate'; } || printf 'keep existing')"
+)
+if ((device_changed)); then
+  summary_lines+=("Config edit=update host.disk.device in hosts/$selected_host/_disko.nix ($current_device -> $target_device)")
+fi
+ui_summary "Review" "${summary_lines[@]}"
+warn "This will DESTROY all data on $target_device!"
+
+if ((DRY_RUN)); then
+  info "Dry-run complete: no disks or files were changed."
+  [[ $device_changed == 1 ]] && hint "Would update host.disk.device to $target_device in hosts/$selected_host/_disko.nix"
+  hint "Would run disko (destroy, format, mount) for $selected_host on $target_device"
+  [[ $write_hw == true ]] && hint "Would generate hosts/$selected_host/_hardware.nix from $MNT_ROOT"
+  [[ -n $age_src ]] && hint "Would install $age_src to $AGE_KEY_DEST"
+  exit 0
+fi
+
+require_word "YES" "Type YES to proceed, or press Enter to cancel:" || abort "Disk preparation cancelled; no files or disks were changed."
+
+step 4 6 "Partitioning $target_device"
+if ((device_changed)); then
+  set_disko_option "$disko_file" "device" "$target_device"
+  info "Updated host.disk.device in hosts/$selected_host/_disko.nix"
+fi
+git_stage "$FLAKE_ROOT" "hosts/$selected_host/_disko.nix"
+
+key_dir=''
+if [[ $uses_luks == true ]]; then
+  make_temp_dir key_dir disko-luks
+  chmod 700 "$key_dir"
+  key_file="$key_dir/secret.key"
+  printf '%s' "$luks_pass" | atomic_write_file "$key_file" 0600
+  unset luks_pass
+  make_temp_file base_backup disko-backup
+  cp -- "$disko_file" "$base_backup"
+  luks_active=1
+  set_disko_option "$disko_file" "luksPasswordFile" "$key_file"
+  info "Temporary LUKS key prepared for staging."
+fi
+
+disko_rev="$(jq -r '.nodes.disko.locked.rev // empty' "$FLAKE_ROOT/flake.lock")"
+disko_flake="github:nix-community/disko${disko_rev:+/$disko_rev}"
+run_logged "Partitioning and formatting $target_device" \
+  nix --extra-experimental-features "nix-command flakes" run "$disko_flake" -- \
+  --mode destroy,format,mount --flake "$FLAKE_ROOT#$selected_host"
+
+restore_disko_base
+if [[ -n $key_dir && -d $key_dir ]]; then
+  rm -rf -- "$key_dir"
+  cleanup_untrack "$key_dir"
+  key_dir=''
+fi
+
+mountpoint -q "$MNT_ROOT" || fail "Disk setup finished but $MNT_ROOT is not mounted." "Inspect with: lsblk -f && findmnt $MNT_ROOT" "Mount $MNT_ROOT manually or inspect 'just disko -v --host $selected_host --device $target_device', then run 'just install --host $selected_host'."
+write_last_disko_host "$selected_host"
+
+step 5 6 "Hardware configuration"
+if [[ $write_hw == true ]]; then
+  info "Generating $hw_file from $MNT_ROOT..."
+  sudo_refresh
+  generate_hardware_config "$hw_file" "$MNT_ROOT"
+  success "Wrote hosts/$selected_host/_hardware.nix"
+else
+  info "Keeping existing hosts/$selected_host/_hardware.nix"
+fi
+git_stage "$FLAKE_ROOT" "hosts/$selected_host/_disko.nix" "hosts/$selected_host/_hardware.nix"
+
+step 6 6 "Sops age key & handoff"
+if [[ -n $age_src ]]; then
+  sudo_refresh
+  run_logged "Installing sops age key to $AGE_KEY_DEST" \
+    "${SUDO[@]}" install -Dm600 -- "$age_src" "$AGE_KEY_DEST"
+  status="$(age_key_status "$AGE_KEY_DEST")"
+  if [[ $status != ok ]]; then
+    fail "Installed age key at $AGE_KEY_DEST is $status (expected an AGE-SECRET-KEY-1 entry)." \
+      "Verify the source file: $age_src" \
+      "Replace it: sudo install -Dm600 $age_src $AGE_KEY_DEST" \
+      "Then continue: just install --host $selected_host"
+  fi
+  success "Installed and verified sops age key at $AGE_KEY_DEST"
+elif [[ $age_required == true ]]; then
+  warn "No sops age key staged; $selected_host has mutable users disabled."
+  hint "Before 'just install --host $selected_host', copy your key:"
+  hint "sudo install -Dm600 /path/to/keys.txt $AGE_KEY_DEST"
+else
+  info "No sops age key staged (host uses mutable user passwords)."
+fi
+if [[ $write_hw == false ]]; then
+  warn "_hardware.nix kept as-is; regenerate later with 'just disko' if hardware changes."
+fi
+
+ui_summary "Disk preparation complete" \
+  "Host=$selected_host" \
+  "Disk=$target_device ($disk_desc)" \
+  "Hardware=$([[ $write_hw == true ]] && printf 'generated' || printf 'kept existing')" \
+  "Age key=$([[ -n $age_src ]] && printf 'installed' || printf 'not staged')" \
+  "Mounted at=$MNT_ROOT"
+success "Disk prep for $selected_host complete. Next: just install --host $selected_host"

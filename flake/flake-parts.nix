@@ -64,6 +64,7 @@
           deadnix
           shfmt
           shellcheck
+          fzf
         ];
       };
 

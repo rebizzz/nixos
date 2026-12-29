@@ -5,29 +5,93 @@ FLAKE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/common.sh
 source "$FLAKE_ROOT/scripts/common.sh"
 
-require_cmds nix jq
+usage() {
+  cat <<'EOF'
+Usage: rebuild.sh [OPTIONS]
 
-info "Checking flake..."
-nix --extra-experimental-features "nix-command flakes" flake check --no-build "$FLAKE_ROOT"
+Check the flake, pick the host (auto-detected from hostname when possible),
+and switch to it with nh or nixos-rebuild.
 
-current_host="$(uname -n)"
-discover_hosts "$FLAKE_ROOT"
+Options:
+  --host <name>      Override the detected host configuration
+  -y, --yes          Skip the final switch confirmation
+  -n, --dry-run      Run checks, print the detected host/command, do not switch
+  -v, --verbose      Stream command output instead of hiding it
+  -h, --help         Show this help
+EOF
+}
 
-target_host=""
-for h in "${DISCOVERED_HOSTS[@]}"; do
-  if [[ $h == "$current_host" ]]; then
-    target_host="$h"
-    break
-  fi
+host_arg=''
+while (($# > 0)); do
+  case "$1" in
+  -h | --help)
+    usage; exit 0
+    ;;
+  -y | --yes) ASSUME_YES=1 ;;
+  -n | --dry-run) DRY_RUN=1 ;;
+  -v | --verbose) UI_VERBOSE=1 ;;
+  --host)
+    [[ $# -ge 2 ]] || fail "--host requires a host name."
+    host_arg="$2"; shift
+    ;;
+  -*) fail "Unknown option: $1" "Run 'scripts/rebuild.sh --help' for usage." ;;
+  *) fail "Unexpected argument: $1" "Run 'scripts/rebuild.sh --help' for usage." ;;
+  esac
+  shift
 done
 
-if [[ -z $target_host ]]; then
-  target_host="$(select_host "Current host '$current_host' not in flake. Choose host to rebuild:" "$FLAKE_ROOT")"
+ui_banner "Rebuild NixOS" "Check flake -> resolve host -> switch"
+
+step 1 4 "Preflight"
+require_cmds nix jq
+if ((DRY_RUN == 0)); then
+  require_sudo
 fi
 
-info "Rebuilding $target_host..."
-if command -v nh &>/dev/null; then
-  nh os switch "$FLAKE_ROOT" -H "$target_host"
+step 2 4 "Check flake"
+run_logged "Flake check (nix flake check --no-build)" \
+  nix --extra-experimental-features "nix-command flakes" flake check --no-build "$FLAKE_ROOT"
+if ((DRY_RUN == 0)); then success "Flake check passed."; fi
+
+step 3 4 "Resolve host"
+current_host="$(uname -n)"
+discover_hosts "$FLAKE_ROOT"
+if [[ -n $host_arg ]]; then
+  host_in_list "$host_arg" || fail "Host '$host_arg' not found in flake." "Available hosts: ${DISCOVERED_HOSTS[*]}"
+  target_host="$host_arg"
+  info "Using requested host: $target_host"
+elif host_in_list "$current_host"; then
+  target_host="$current_host"
+  success "Detected host configuration: $target_host"
 else
-  sudo nixos-rebuild switch --flake "$FLAKE_ROOT#$target_host"
+  warn "Current hostname '$current_host' has no matching nixosConfiguration."
+  choose_host target_host "Choose host configuration to rebuild:" "" "$FLAKE_ROOT" || abort "Rebuild cancelled."
 fi
+
+if command -v nh >/dev/null 2>&1; then
+  rebuild_cmd=(nh os switch "$FLAKE_ROOT" -H "$target_host")
+else
+  rebuild_cmd=("${SUDO[@]}" nixos-rebuild switch --flake "$FLAKE_ROOT#$target_host")
+fi
+
+step 4 4 "Switch"
+ui_summary "Rebuild plan" \
+  "Host=$target_host" \
+  "Current hostname=$current_host" \
+  "Flake=$FLAKE_ROOT" \
+  "Command=$(format_cmd "${rebuild_cmd[@]}")"
+
+if ((DRY_RUN)); then
+  info "Dry-run: not switching."
+  hint "Would run: $(format_cmd "${rebuild_cmd[@]}")"
+  exit 0
+fi
+
+if ! confirm "Switch to '$target_host' now?" Y "Builds first and activates only if the build succeeds."; then
+  abort "Rebuild cancelled; system left unchanged."
+fi
+
+sudo_refresh
+run_logged "Rebuilding and switching to $target_host" "${rebuild_cmd[@]}"
+success "Switched to $target_host."
+hint "Rollback if needed: sudo nixos-rebuild switch --rollback"
