@@ -1,6 +1,7 @@
 _: {
   programs.umbriel.settings.output = {
     "eDP-1" = {
+      scale = 1.25;
       focus_at_startup = true;
       vrr = "disabled";
       direct_scanout = true;

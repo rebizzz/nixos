@@ -5,10 +5,9 @@ _: {
     ...
   }: let
     homeDir = config.home.homeDirectory;
-    screenshotsDir = "${homeDir}/Pictures/Screenshots";
     wallpapersDir = "${homeDir}/Pictures/Wallpapers";
-    screencastsDir = "${homeDir}/Videos/Screencasts";
-    wallpaperAsset = ../../../assets/wallpaper.jpg;
+    defaultWallpaper = "${wallpapersDir}/nature/night_arctic.jpg";
+
     mkCapsuleGroup = id: accordion: accordion_direction: members: {
       inherit id accordion accordion_direction members;
       enabled = true;
@@ -17,6 +16,18 @@ _: {
       opacity = 1.0;
       padding = 6.0;
     };
+    mkStaticGroup = id: mkCapsuleGroup id false "end";
+    mkAccordionGroup = id: mkCapsuleGroup id true "start";
+
+    # Keep accordion anchors fixed-width (peek = false) so moving onto unfolded
+    # members never shrinks the capsule and drops hover.
+    mkStaticWidget = type: extra:
+      {
+        inherit type;
+        peek = false;
+        show_label = false;
+      }
+      // extra;
     mkPeekWidget = type: extra:
       {
         inherit type;
@@ -66,6 +77,7 @@ _: {
           avatar_path = "${homeDir}/.face";
           launch_apps_as_systemd_services = true;
           font_family = "Inter";
+
           panel = {
             transparency_mode = "soft";
             control_center_placement = "floating";
@@ -84,18 +96,54 @@ _: {
           };
 
           screenshot = {
-            directory = screenshotsDir;
+            directory = "${homeDir}/Pictures/Screenshots";
             freeze_screen = true;
             save_to_file = false;
             copy_to_clipboard = true;
             annotate = true;
             filename_pattern = "Screenshot_%Y-%m-%d_%H-%M-%S";
           };
+
+          session = {
+            grid = true;
+            grid_columns = 3;
+            actions = lib.imap1 (i: entry: {shortcut = toString i;} // entry) [
+              {
+                action = "lock";
+                enabled = true;
+              }
+              {
+                action = "logout";
+                enabled = true;
+              }
+              {
+                action = "suspend";
+                enabled = true;
+                lockscreen_shortcut = "Escape";
+              }
+              {
+                action = "command";
+                label = "Hibernate";
+                glyph = "hibernate";
+                command = "systemctl hibernate";
+                variant = "default";
+              }
+              {
+                action = "reboot";
+                enabled = true;
+                countdown_seconds = 3;
+              }
+              {
+                action = "shutdown";
+                enabled = true;
+                variant = "destructive";
+                countdown_seconds = 5;
+              }
+            ];
+          };
         };
 
-        battery = {
-          warning_threshold = 15;
-        };
+        battery.warning_threshold = 15;
 
         notification = {
           history_retention_hours = 5;
@@ -104,9 +152,7 @@ _: {
           newest_on_edge = true;
         };
 
-        osd = {
-          follow_focused_output = true;
-        };
+        osd.follow_focused_output = true;
 
         theme = {
           mode = "dark";
@@ -127,8 +173,8 @@ _: {
           enabled = true;
           transition_on_startup = true;
           directory = wallpapersDir;
-          default.path = "${wallpapersDir}/nature/night_arctic.jpg";
-          last.path = "${wallpapersDir}/nature/night_arctic.jpg";
+          default.path = defaultWallpaper;
+          last.path = defaultWallpaper;
           automation = {
             enabled = true;
             interval_seconds = 1800;
@@ -150,49 +196,33 @@ _: {
           tint_intensity = 0.3;
         };
 
-        lockscreen_widgets = {
-          enabled = true;
-        };
-
+        lockscreen_widgets.enabled = true;
         desktop_widgets.enabled = false;
 
         # Umbriel owns top-left hot corner (overview-open)
         hot_corners.enabled = false;
 
-        weather = {
-          enabled = true;
-        };
-
-        system.monitor = {
-          enabled = true;
-        };
+        weather.enabled = true;
+        system.monitor.enabled = true;
 
         nightlight = {
           enabled = true;
           force = true;
           temperature_day = 5100;
-          temperature_night = 5000;
+          temperature_night = 3850;
         };
 
         idle = {
           pre_action_fade_seconds = 8;
-          behavior = {
-            lock = {
-              action = "lock";
+          behavior =
+            lib.mapAttrs (action: timeout: {
+              inherit action timeout;
               enabled = true;
-              timeout = 300;
+            }) {
+              lock = 300;
+              screen_off = 360;
+              suspend = 900;
             };
-            screen_off = {
-              action = "screen_off";
-              enabled = true;
-              timeout = 360;
-            };
-            suspend = {
-              action = "suspend";
-              enabled = true;
-              timeout = 900;
-            };
-          };
         };
 
         audio = {
@@ -208,61 +238,19 @@ _: {
 
         location.auto_locate = true;
 
-        shell.session = {
-          grid = true;
-          grid_columns = 3;
-          actions = [
-            {
-              action = "lock";
-              enabled = true;
-              shortcut = "1";
-            }
-            {
-              action = "logout";
-              enabled = true;
-              shortcut = "2";
-            }
-            {
-              action = "suspend";
-              enabled = true;
-              shortcut = "3";
-              lockscreen_shortcut = "Escape";
-            }
-            {
-              action = "command";
-              label = "Hibernate";
-              glyph = "hibernate";
-              command = "systemctl hibernate";
-              variant = "default";
-              shortcut = "4";
-            }
-            {
-              action = "reboot";
-              enabled = true;
-              countdown_seconds = 3;
-              shortcut = "5";
-            }
-            {
-              action = "shutdown";
-              enabled = true;
-              variant = "destructive";
-              countdown_seconds = 5;
-              shortcut = "6";
-            }
-          ];
-        };
-
-        control_center.shortcuts = [
-          {type = "wifi";}
-          {type = "bluetooth";}
-          {type = "caffeine";}
-          {type = "notification";}
-          {type = "nightlight";}
-          {type = "power_profile";}
+        control_center.shortcuts = map (type: {inherit type;}) [
+          "wifi"
+          "bluetooth"
+          "caffeine"
+          "notification"
+          "nightlight"
+          "power_profile"
         ];
 
         bar.default = {
           capsule = true;
+          thickness = 26;
+          margin_ends = 48;
           background_opacity = 0.6;
           start = ["workspaces" "privacy" "group:g5" "nix-monitor"];
           center = ["media" "clock"];
@@ -279,12 +267,12 @@ _: {
             "group:g3"
           ];
           capsule_group = [
-            (mkCapsuleGroup "g1" false "end" ["bluetooth" "udiskie"])
-            (mkCapsuleGroup "g2" true "start" ["volume" "brightness"])
-            (mkCapsuleGroup "g3" true "start" ["session" "control-center"])
-            (mkCapsuleGroup "g4" true "start" ["network" "network_tx" "network_rx"])
-            (mkCapsuleGroup "g5" false "end" ["cpu" "ram" "temp"])
-            (mkCapsuleGroup "g6" true "start" ["battery" "power_profile"])
+            (mkStaticGroup "g1" ["bluetooth" "udiskie"])
+            (mkAccordionGroup "g2" ["volume" "brightness"])
+            (mkAccordionGroup "g3" ["session" "control-center"])
+            (mkAccordionGroup "g4" ["network" "network_tx" "network_rx"])
+            (mkStaticGroup "g5" ["cpu" "ram" "temp"])
+            (mkAccordionGroup "g6" ["battery" "power_profile"])
           ];
         };
 
@@ -299,21 +287,25 @@ _: {
               hide_when_no_media = true;
               hide_when_idle = true;
               circular_album_art = true;
-              art_size = 20;
+              art_size = 16;
               title_scroll = "while_playing";
             };
+            tray = {
+              type = "tray";
+              drawer = true;
+              drawer_columns = 3;
+            };
             bluetooth = mkPeekWidget "bluetooth" {hide_when_no_connected_device = true;};
-            volume = mkPeekWidget "volume" {};
-            brightness = mkPeekWidget "brightness" {};
-            battery = mkPeekWidget "battery" {};
-            network = mkPeekWidget "network" {};
+            battery = mkStaticWidget "battery" {
+              display_mode = "glyph";
+              show_label = true;
+              label_content = "percent";
+            };
             privacy = {
               type = "privacy";
               hide_inactive = true;
             };
-            screen_recorder = {
-              type = "noctalia/screen_recorder:recorder";
-            };
+            screen_recorder.type = "noctalia/screen_recorder:recorder";
             udiskie = {
               type = "aristides/udiskie:status";
               hide_when_empty = true;
@@ -328,6 +320,7 @@ _: {
               show_text = false;
             };
           }
+          // lib.genAttrs ["volume" "brightness" "network"] (type: mkStaticWidget type {})
           // lib.genAttrs ["network_tx" "network_rx" "cpu" "ram" "temp"] (_: {
             visualization = "none";
           });
@@ -336,7 +329,7 @@ _: {
           "noctalia/screen_recorder" = {
             filename_pattern = "recording_%Y%m%d_%H%M%S";
             copy_to_clipboard = true;
-            directory = screencastsDir;
+            directory = "${homeDir}/Videos/Screencasts";
           };
 
           "aristides/udiskie" = {
@@ -355,7 +348,7 @@ _: {
     };
 
     home.file = {
-      "Pictures/Wallpapers/default.jpg".source = wallpaperAsset;
+      "Pictures/Wallpapers/default.jpg".source = ../../../assets/wallpaper.jpg;
       "Pictures/Screenshots/.keep".text = "";
       "Videos/Screencasts/.keep".text = "";
     };
