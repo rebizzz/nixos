@@ -22,7 +22,7 @@ The target disk must already be mounted at /mnt (run 'just disko' first).
 EOF
 }
 
-host_arg=''
+host_arg='' selected_host=''
 while (($# > 0)); do
   case "$1" in
   -h | --help)
@@ -101,21 +101,7 @@ mountpoint -q "$MNT_ROOT" || fail "$MNT_ROOT is not mounted." \
 # 2. Select host + read its configuration
 # ---------------------------------------------------------------------------
 step 2 6 "Target host"
-discover_hosts "$FLAKE_ROOT"
-if [[ -n $host_arg ]]; then
-  host_in_list "$host_arg" || fail "Host '$host_arg' not found in flake." "Available hosts: ${DISCOVERED_HOSTS[*]}"
-  selected_host="$host_arg"
-else
-  default_host=''
-  last_host="$(read_last_disko_host)"
-  if [[ -n $last_host ]] && host_in_list "$last_host"; then
-    default_host="$last_host"
-  else
-    current="$(uname -n)"
-    if host_in_list "$current"; then default_host="$current"; fi
-  fi
-  choose_host selected_host "Select host configuration to install:" "$default_host" "$FLAKE_ROOT" || abort "Installation cancelled."
-fi
+resolve_target_host selected_host "$host_arg" "Select host configuration to install:" 1 1 "$FLAKE_ROOT" || abort "Installation cancelled."
 
 # shellcheck disable=SC2016
 apply_expr='c: { userName = c.myConfig.user.name; userHome = c.myConfig.user.home; mutable = c.myConfig.user.mutable; mutableUsers = c.users.mutableUsers; persistence = c.preservation.enable or false; secureBoot = c.boot.lanzaboote.enable or false; passwordSecret = c.myConfig.user.passwordSecret; hasPasswordSecret = (c.sops ? secrets) && (c.sops.secrets ? ${c.myConfig.user.passwordSecret}); sshKeyCount = builtins.length (c.myConfig.user.sshKeys or []); diskoDevice = c.host.disk.device; }'
@@ -285,7 +271,7 @@ step 5 6 "Copy repository to target"
 sudo_refresh
 "${SUDO[@]}" mkdir -p -- "$target_flake_dir"
 run_logged "Copying flake to $target_flake_dir" \
-  "${SUDO[@]}" rsync -a --delete --exclude='result*' --exclude='.direnv' -- "$FLAKE_ROOT/" "$target_flake_dir/"
+  "${SUDO[@]}" rsync -a --delete --exclude='result*' --exclude='.direnv' --exclude='passwd' -- "$FLAKE_ROOT/" "$target_flake_dir/"
 run_logged "Fixing ownership of ${user_home}/opt" \
   "${SUDO[@]}" nixos-enter --root "$MNT_ROOT" -- chown -R "${user_name}:users" "${user_home}/opt"
 clear_last_disko_host

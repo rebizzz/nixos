@@ -20,6 +20,8 @@ Options:
   --disk <device>         Target block device (default: prompt)
   --mutable               Allow mutable users/passwords (no sops key needed)
   --no-mutable            Use sops-managed user password
+  --from-mnt              Generate _hardware.nix from mounted /mnt without prompting
+  --no-from-mnt           Skip /mnt inspection and write placeholder _hardware.nix
   -y, --yes               Assume yes for confirmations (uses safe defaults)
   -n, --dry-run           Validate and print the plan without writing files
   -v, --verbose           Stream command output instead of hiding it

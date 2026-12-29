@@ -281,7 +281,7 @@ ui_select() {
   local __var="$1" prompt="$2" default="${3:-}"
   shift 3
   local -a items=("$@") values=() labels=()
-  local item value label line selected choice needle i matches
+  local item value label line selected choice needle i matches found=0
   for item in "${items[@]}"; do
     if [[ $item == *'|'* ]]; then
       value="${item%%|*}"
@@ -296,10 +296,16 @@ ui_select() {
   if ((${#values[@]} == 0)); then
     fail "No choices available for: $prompt"
   fi
-  if [[ -n $default && ! " ${values[*]} " =~ [[:space:]]${default}[[:space:]] ]]; then
-    default=''
+  if [[ -n $default ]]; then
+    for value in "${values[@]}"; do
+      if [[ $value == "$default" ]]; then
+        found=1
+        break
+      fi
+    done
+    ((found)) || default=''
   fi
-  if [[ -z $default && ${#values[@]} == 1 ]]; then
+  if ((${#values[@]} == 1)); then
     printf -v "$__var" '%s' "${values[0]}"
     return 0
   fi
@@ -318,15 +324,14 @@ ui_select() {
       for i in "${!values[@]}"; do
         if [[ ${values[$i]} == "$default" ]]; then
           lines+=("${labels[$i]}$(printf '\t')${values[$i]}$(printf ' [default]')")
-        else
-          lines+=("${labels[$i]}$(printf '\t')${values[$i]}")
         fi
       done
-    else
-      for i in "${!values[@]}"; do
-        lines+=("${labels[$i]}$(printf '\t')${values[$i]}")
-      done
     fi
+    for i in "${!values[@]}"; do
+      if [[ ${values[$i]} != "$default" ]]; then
+        lines+=("${labels[$i]}$(printf '\t')${values[$i]}")
+      fi
+    done
     if ! selected="$(printf '%s\n' "${lines[@]}" | fzf --delimiter=$'\t' --with-nth=1 --prompt="$prompt > " --height=~40% --reverse --border=rounded --no-info)"; then
       return 1
     fi
@@ -524,6 +529,7 @@ age_key_status() {
 # ---------------------------------------------------------------------------
 _TEMP_PATHS=()
 _CLEANUP_HOOKS=()
+_BG_PID=''
 
 cleanup_register() { _CLEANUP_HOOKS+=("$1"); }
 track_temp() { _TEMP_PATHS+=("$1"); }
@@ -531,9 +537,11 @@ track_temp() { _TEMP_PATHS+=("$1"); }
 cleanup_untrack() {
   local target="$1" p
   local -a kept=()
-  for p in "${_TEMP_PATHS[@]:-}"; do
-    [[ $p == "$target" ]] || kept+=("$p")
-  done
+  if ((${#_TEMP_PATHS[@]})); then
+    for p in "${_TEMP_PATHS[@]}"; do
+      [[ $p == "$target" ]] || kept+=("$p")
+    done
+  fi
   _TEMP_PATHS=("${kept[@]}")
 }
 
@@ -579,16 +587,25 @@ _cleanup_run() {
   local rc=$?
   trap - EXIT
   trap - ERR
+  if [[ -n ${_BG_PID:-} ]] && kill -0 "$_BG_PID" 2>/dev/null; then
+    kill -TERM "$_BG_PID" 2>/dev/null || true
+    wait "$_BG_PID" 2>/dev/null || true
+  fi
+  _BG_PID=''
   if [[ -t 0 ]]; then stty echo 2>/dev/null || true; fi
-  local hook
-  for hook in "${_CLEANUP_HOOKS[@]:-}"; do
-    [[ -n $hook ]] && "$hook" || true
-  done
-  local path
-  for path in "${_TEMP_PATHS[@]:-}"; do
-    [[ -n $path ]] || continue
-    if [[ -d $path ]]; then rm -rf -- "$path" || true; else rm -f -- "$path" || true; fi
-  done
+  if ((${#_CLEANUP_HOOKS[@]})); then
+    local hook
+    for hook in "${_CLEANUP_HOOKS[@]}"; do
+      [[ -n $hook ]] && "$hook" || true
+    done
+  fi
+  if ((${#_TEMP_PATHS[@]})); then
+    local path
+    for path in "${_TEMP_PATHS[@]}"; do
+      [[ -n $path ]] || continue
+      if [[ -d $path ]]; then rm -rf -- "$path" || true; else rm -f -- "$path" || true; fi
+    done
+  fi
   exit "$rc"
 }
 
@@ -689,6 +706,32 @@ choose_host() {
   printf -v "$__var" '%s' "$selected"
 }
 
+# resolve_target_host OUTVAR REQUESTED_HOST PROMPT [USE_LAST_DISKO=0] [ALLOW_HOSTNAME=1] [FLAKE_REF]
+resolve_target_host() {
+  local __var="$1" req_host="$2" prompt="$3" use_last="${4:-0}" allow_hostname="${5:-1}" flake_ref="${6:-${FLAKE_ROOT:-.}}"
+  local default_host='' last_host current selected
+  discover_hosts "$flake_ref"
+  if [[ -n $req_host ]]; then
+    host_in_list "$req_host" || fail "Host '$req_host' not found in flake." "Available hosts: ${DISCOVERED_HOSTS[*]}"
+    printf -v "$__var" '%s' "$req_host"
+    return 0
+  fi
+  if ((use_last)); then
+    last_host="$(read_last_disko_host)"
+    if [[ -n $last_host ]] && host_in_list "$last_host"; then
+      default_host="$last_host"
+    fi
+  fi
+  if [[ -z $default_host ]] && ((allow_hostname)); then
+    current="$(uname -n)"
+    if host_in_list "$current"; then
+      default_host="$current"
+    fi
+  fi
+  choose_host selected "$prompt" "$default_host" "$flake_ref" || return 1
+  printf -v "$__var" '%s' "$selected"
+}
+
 generate_hardware_config() {
   local target_file="$1" root_dir="${2:-$MNT_ROOT}"
   local err_file hw_out diag
@@ -748,6 +791,7 @@ run_logged() {
   elif ((UI_TTY)); then
     "$@" </dev/null >"$log" 2>&1 &
     pid=$!
+    _BG_PID="$pid"
     i=0
     while kill -0 "$pid" 2>/dev/null; do
       printf '\r%s%s%s %s%s%s' "$C_CYAN" "${spin:i%4:1}" "$C_RESET" "$C_DIM" "$desc" "$C_RESET" >&2
@@ -755,6 +799,7 @@ run_logged() {
       sleep 0.1
     done
     if wait "$pid"; then rc=0; else rc=$?; fi
+    _BG_PID=''
     printf '\r\033[K' >&2
   else
     if "$@" </dev/null >"$log" 2>&1; then rc=0; else rc=$?; fi

@@ -55,23 +55,23 @@ if ((DRY_RUN == 0)); then success "Flake check passed."; fi
 
 step 3 4 "Resolve host"
 current_host="$(uname -n)"
-discover_hosts "$FLAKE_ROOT"
 if [[ -n $host_arg ]]; then
-  host_in_list "$host_arg" || fail "Host '$host_arg' not found in flake." "Available hosts: ${DISCOVERED_HOSTS[*]}"
-  target_host="$host_arg"
+  resolve_target_host target_host "$host_arg" "Choose host configuration to rebuild:" 0 1 "$FLAKE_ROOT"
   info "Using requested host: $target_host"
-elif host_in_list "$current_host"; then
+elif discover_hosts "$FLAKE_ROOT" && host_in_list "$current_host"; then
   target_host="$current_host"
   success "Detected host configuration: $target_host"
 else
   warn "Current hostname '$current_host' has no matching nixosConfiguration."
-  choose_host target_host "Choose host configuration to rebuild:" "" "$FLAKE_ROOT" || abort "Rebuild cancelled."
+  resolve_target_host target_host "" "Choose host configuration to rebuild:" 0 0 "$FLAKE_ROOT" || abort "Rebuild cancelled."
 fi
 
 if command -v nh >/dev/null 2>&1; then
   rebuild_cmd=(nh os switch "$FLAKE_ROOT" -H "$target_host")
+elif ((EUID == 0)); then
+  rebuild_cmd=(nixos-rebuild switch --flake "$FLAKE_ROOT#$target_host")
 else
-  rebuild_cmd=("${SUDO[@]}" nixos-rebuild switch --flake "$FLAKE_ROOT#$target_host")
+  rebuild_cmd=(sudo nixos-rebuild switch --flake "$FLAKE_ROOT#$target_host")
 fi
 
 step 4 4 "Switch"
@@ -92,6 +92,10 @@ if ! confirm "Switch to '$target_host' now?" Y "Builds first and activates only 
 fi
 
 sudo_refresh
-run_logged "Rebuilding and switching to $target_host" "${rebuild_cmd[@]}"
+if ((UI_TTY)); then
+  "${rebuild_cmd[@]}"
+else
+  run_logged "Rebuilding and switching to $target_host" "${rebuild_cmd[@]}"
+fi
 success "Switched to $target_host."
 hint "Rollback if needed: sudo nixos-rebuild switch --rollback"

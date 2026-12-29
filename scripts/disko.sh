@@ -26,7 +26,7 @@ exist under hosts/<name>/ (use 'just new-host' first) and /mnt must be unmounted
 EOF
 }
 
-host_arg='' device_arg='' age_src='' age_arg_set=0
+host_arg='' device_arg='' age_src='' age_arg_set=0 selected_host=''
 while (($# > 0)); do
   case "$1" in
   -h | --help)
@@ -84,21 +84,34 @@ set_disko_option() {
   local file="$1" option="$2" value="$3" mode tmp
   mode="$(stat -c '%a' "$file")"
   make_temp_near tmp "$file"
-  if grep -qE "^[[:space:]]*host\.disk\.${option}[[:space:]]*=" "$file"; then
-    sed -E "s|^([[:space:]]*host\.disk\.${option}[[:space:]]*=[[:space:]]*).*|\1\"${value}\";|" "$file" >"$tmp"
-  else
-    awk -v line="  host.disk.${option} = \"${value}\";" '
-      { lines[NR] = $0; if ($0 ~ /^[[:space:]]*}[[:space:]]*$/) last = NR }
-      END {
+  awk -v opt="$option" -v val="$value" '
+    BEGIN { pat = "^[[:space:]]*host\\.disk\\." opt "[[:space:]]*=" }
+    $0 ~ pat && !replaced {
+      match($0, /^[[:space:]]*/)
+      indent = substr($0, 1, RLENGTH)
+      printf "%shost.disk.%s = \"%s\";\n", indent, opt, val
+      replaced = 1
+      next
+    }
+    {
+      lines[NR] = $0
+      if ($0 ~ /^[[:space:]]*}[[:space:]]*$/) last = NR
+    }
+    END {
+      if (!replaced) {
         if (!last) last = NR + 1
         for (i = 1; i <= NR; i++) {
-          if (i == last) print line
-          print lines[i]
+          if (i == last) printf "  host.disk.%s = \"%s\";\n", opt, val
+          if (i in lines) print lines[i]
         }
-        if (last == NR + 1) print line
+        if (last == NR + 1) printf "  host.disk.%s = \"%s\";\n", opt, val
+      } else {
+        for (i = 1; i <= NR; i++) {
+          if (i in lines) print lines[i]
+        }
       }
-    ' "$file" >"$tmp"
-  fi
+    }
+  ' "$file" >"$tmp"
   chmod "$mode" "$tmp"
   mv -f -- "$tmp" "$file"
   cleanup_untrack "$tmp"
@@ -130,7 +143,7 @@ check_disk_available() {
 ui_banner "NixOS disk preparation" "Declarative disko layout + host hardware config"
 
 step 1 6 "Preflight checks"
-require_cmds nix jq lsblk mountpoint nixos-generate-config stat awk sed
+require_cmds nix jq lsblk mountpoint nixos-generate-config stat awk
 require_sudo
 
 if [[ -n $device_arg ]]; then
@@ -144,21 +157,7 @@ if mountpoint -q "$MNT_ROOT" 2>/dev/null; then
   fail "$MNT_ROOT is already mounted." "Unmount it first: sudo umount -R $MNT_ROOT" "Then re-run 'just disko --host $([[ -n $host_arg ]] && printf '%s' "$host_arg" || printf '<host>')'."
 fi
 
-discover_hosts "$FLAKE_ROOT"
-if [[ -n $host_arg ]]; then
-  host_in_list "$host_arg" || fail "Host '$host_arg' not found in flake." "Available hosts: ${DISCOVERED_HOSTS[*]}"
-  selected_host="$host_arg"
-else
-  default_host=""
-  last_host="$(read_last_disko_host)"
-  if [[ -n $last_host ]] && host_in_list "$last_host"; then
-    default_host="$last_host"
-  elif ((ASSUME_YES == 0)); then
-    current="$(uname -n)"
-    if host_in_list "$current"; then default_host="$current"; fi
-  fi
-  choose_host selected_host "Select target host to partition and prepare:" "$default_host" "$FLAKE_ROOT" || abort "Disk preparation cancelled."
-fi
+resolve_target_host selected_host "$host_arg" "Select target host to partition and prepare:" 1 "$((ASSUME_YES == 0))" "$FLAKE_ROOT" || abort "Disk preparation cancelled."
 
 host_dir="$FLAKE_ROOT/hosts/$selected_host"
 disko_file="$host_dir/_disko.nix"
