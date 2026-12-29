@@ -47,23 +47,19 @@ _: {
       tmp.cleanOnBoot = true;
 
       kernel.sysctl = {
-        "vm.swappiness" = 100;
-        "vm.page-cluster" = 0;
-        "vm.watermark_boost_factor" = 0;
-        "vm.watermark_scale_factor" = 125;
-        "vm.dirty_bytes" = 268435456;
-        "vm.dirty_background_bytes" = 67108864;
-        "vm.dirty_expire_centisecs" = 1500;
-
         "kernel.nmi_watchdog" = 0;
+        "kernel.watchdog" = 0;
         "kernel.sysrq" = 176;
+        "kernel.printk" = "3 3 3 3";
 
         "kernel.kptr_restrict" = 2;
         "kernel.dmesg_restrict" = 1;
         "kernel.yama.ptrace_scope" = 1;
         "fs.protected_fifos" = 2;
         "fs.protected_regular" = 2;
+        "fs.file-max" = 2097152;
 
+        "net.core.netdev_max_backlog" = 16384;
         "net.core.default_qdisc" = "fq";
         "net.ipv4.tcp_congestion_control" = "bbr";
         "net.ipv4.tcp_fastopen" = 3;
@@ -74,15 +70,29 @@ _: {
         "net.ipv4.tcp_rfc1337" = 1;
       };
 
-      blacklistedKernelModules = blockedModules;
+      blacklistedKernelModules = blockedModules ++ ["iTCO_wdt"];
       extraModprobeConfig = lib.concatMapStringsSep "\n" (m: "install ${m} ${pkgs.coreutils}/bin/false") blockedModules;
 
       plymouth.enable = true;
     };
 
+    services.udev.extraRules = ''
+      ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"
+      ACTION=="add|change", KERNEL=="sd[a-z]*|mmcblk[0-9]*", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
+      ACTION=="add|change", KERNEL=="sd[a-z]*", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+    '';
+
     systemd = {
       coredump.enable = false;
-      settings.Manager.DefaultTimeoutStopSec = "45s";
+      settings.Manager = {
+        DefaultTimeoutStartSec = "15s";
+        DefaultTimeoutStopSec = "45s";
+        DefaultLimitNOFILE = "2048:2097152";
+      };
+      user.settings.Manager = {
+        DefaultTimeoutStartSec = "15s";
+        DefaultLimitNOFILE = "1024:1048576";
+      };
     };
   };
 }

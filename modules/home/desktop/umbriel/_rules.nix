@@ -75,7 +75,6 @@ in {
         match.app_id = ["^org\\.kde\\.haruna$" "^mpv$" "^vlc$"];
         windowed_fullscreen = true;
         border_effect = "off";
-        window_effect = "scanlines";
       }
       {
         match.app_id = "^dev\\.noctalia\\.Noctalia$";

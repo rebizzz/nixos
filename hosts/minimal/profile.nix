@@ -3,7 +3,7 @@
     imports = with inputs.self.modules.nixos; [
       base
       boot
-      power
+      memory
       network
       firewall
       openssh

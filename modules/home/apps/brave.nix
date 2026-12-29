@@ -1,4 +1,4 @@
-let
+_: let
   bitwarden = "nngceckbapebfimnlniiiahkandclblb";
   darkReader = "eimadpbcbfnmbkopoojfekhnkhdbieeh";
   sponsorBlock = "mnjggcdmjocbbbhaepdhchncahnbgone";

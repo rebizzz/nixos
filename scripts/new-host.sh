@@ -180,7 +180,7 @@ if [[ $profile_preset == minimal ]]; then
     imports = with inputs.self.modules.nixos; [
       base
       boot
-      power
+      memory
       network
       firewall
       openssh
@@ -212,10 +212,10 @@ else
     imports = with inputs.self.modules.nixos; [
       base
       boot
+      memory
       # secureboot # enable after 'sudo sbctl create-keys'
       power
       audio
-      display
       gpu
       network
       firewall

@@ -3,6 +3,12 @@ _: {
     security.rtkit.enable = true;
     programs.dconf.enable = true;
 
+    systemd.services.rtkit-daemon.serviceConfig.LogLevelMax = "info";
+
+    services.udev.extraRules = ''
+      DEVPATH=="/devices/virtual/misc/cpu_dma_latency", OWNER="root", GROUP="audio", MODE="0660"
+    '';
+
     hardware.firmware = [pkgs.sof-firmware];
 
     services.pipewire = {

@@ -7,6 +7,7 @@ _: {
         # still per-SSID random, just not re-rolled on every connect — that churned
         # DHCP and flushed the resolved cache each reconnect.
         wifi.macAddress = "stable";
+        wifi.powersave = true;
         unmanaged = ["interface-name:tailscale*"];
         settings.connectivity.enabled = false;
 

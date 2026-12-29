@@ -16,9 +16,9 @@ _: {
 
       blur = {
         enabled = true;
-        client_requests = true;
+        client_requests = false;
         optimized = true;
-        passes = 2;
+        passes = 1;
         radius = 4;
         noise = 0.015;
         brightness = 0.85;

@@ -20,14 +20,14 @@ All four speaker profiles run the extracted `irs/Dolby-Balanced-ae2cd220.irs` sp
 
 | Preset | What it's for | What it does |
 | --- | --- | --- |
-| `V15-Mic-Clean` | Calls, Discord, recordings on headphones | Default mic profile. Runs `85 Hz` high-pass, DeepFilterNet AI noise removal (`72 dB` suppression), noise gate before EQ/compression, wide de-esser (tames harsh "s" sounds without muffling voice air), and a `-1.0 dB` limiter. |
-| `V15-Mic-RNNoise` | Battery-saving calls | Swaps DeepFilterNet for lightweight `RNNoise` with soft VAD release (`220 ms`). Uses far less CPU while still killing fan, typing, and room hum cleanly. |
+| `V15-Mic-Clean` | Calls, Discord, recordings on headphones | Runs `85 Hz` high-pass, DeepFilterNet AI noise removal (`72 dB` suppression), noise gate before EQ/compression, wide de-esser (tames harsh "s" sounds without muffling voice air), and a `-1.0 dB` limiter. |
+| `V15-Mic-RNNoise` | Battery-saving calls (default) | Swaps DeepFilterNet for lightweight `RNNoise` with soft VAD release (`220 ms`). Uses far less CPU while still killing fan, typing, and room hum cleanly. |
 | `V15-Mic-Speakerphone` | Open-speaker calls (no headphones) | Adds WebRTC echo cancellation (`echo_canceller#0`) before stronger DeepFilterNet (`78 dB`) so speaker output doesn't feed back into your call. |
 | `Nothing` | External USB / studio mics | Raw hardware input passthrough. |
 
 ## Autoload & Switching
 
-- `autoload/` sets `V15-Balanced` when `Speaker` is active and `V15-Mic-Clean` on `Digital Microphone`.
+- `autoload/` sets `V15-Balanced` when `Speaker` is active and `V15-Mic-RNNoise` on `Digital Microphone`.
 - Switch anytime from terminal or the EasyEffects UI:
 
 ```bash

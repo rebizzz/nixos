@@ -6,6 +6,7 @@
       inputs.home-manager.nixosModules.home-manager
       ./_disko.nix
       ./_hardware.nix
+      ./_power.nix
       ({config, ...}: {
         networking.hostName = "V15";
 

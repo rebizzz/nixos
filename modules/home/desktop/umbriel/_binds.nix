@@ -130,10 +130,6 @@
         action = "effect-border-toggle";
         repeat = false;
       };
-      "Mod+Shift+E" = {
-        action = "effect-border-set audio";
-        repeat = false;
-      };
       "Mod+Ctrl+E" = {
         action = "effect-border-reset";
         repeat = false;

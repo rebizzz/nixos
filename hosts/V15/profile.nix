@@ -3,10 +3,10 @@
     imports = with inputs.self.modules.nixos; [
       base
       boot
+      memory
       secureboot
       power
       audio
-      display
       gpu
       network
       firewall
