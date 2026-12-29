@@ -70,7 +70,7 @@ password_status() {
 persist_etc_file() {
   local name="$1"
   local src="$MNT_ROOT/etc/$name" dest="$MNT_ROOT/persistent/etc/$name" tmp
-  [[ -e $src ]] || return 0
+  root_test -e "$src" || return 0
   if ! tmp="$("${SUDO[@]}" mktemp "${dest}.XXXXXX")"; then
     fail "Could not create temporary file for $dest." \
       "Ensure /persistent/etc is writable and enough disk space is free, then retry: just install --host $selected_host"
@@ -206,7 +206,7 @@ ui_summary "Install review" \
 
 if ((DRY_RUN)); then
   info "Dry-run complete: no changes made."
-  hint "Would run: ${SUDO[*]:-} nixos-install --no-root-passwd --flake $FLAKE_ROOT#$selected_host"
+  hint "Would run: ${SUDO[*]:-} nixos-install --no-root-passwd --option extra-experimental-features 'nix-command flakes' --option accept-flake-config true --flake $FLAKE_ROOT#$selected_host"
   [[ $mutable_users == true ]] && hint "Would prompt for user/root passwords after install"
   hint "Would copy repo to $target_flake_dir"
   exit 0
@@ -220,8 +220,11 @@ require_word "YES" "Type YES to install $selected_host to $MNT_ROOT, or press En
 step 3 6 "Installing NixOS"
 sudo_refresh
 run_logged "nixos-install for $selected_host" \
-  "${SUDO[@]}" nixos-install --no-root-passwd --flake "$FLAKE_ROOT#$selected_host"
-root_test -e "$MNT_ROOT/nix/var/nix/profiles/system" || fail "nixos-install finished but the system profile is missing under $MNT_ROOT/nix." \
+  "${SUDO[@]}" nixos-install --no-root-passwd \
+  --option extra-experimental-features "nix-command flakes" \
+  --option accept-flake-config true \
+  --flake "$FLAKE_ROOT#$selected_host"
+root_test -L "$MNT_ROOT/nix/var/nix/profiles/system" || fail "nixos-install finished but the system profile is missing under $MNT_ROOT/nix." \
   "Inspect the install output above, then retry: just install --host $selected_host"
 
 step 4 6 "Accounts & persistence"
@@ -247,7 +250,7 @@ if [[ $mutable_users == true ]]; then
   else
     success "Verified login password is set for '$user_name'."
   fi
-  if prompt_account_password root N; then root_password_set=true; fi
+  if ((ASSUME_YES == 0)) && prompt_account_password root N; then root_password_set=true; fi
   if [[ $persistence_enabled == true ]]; then
     info "Persisting mutable user databases to $MNT_ROOT/persistent/etc..."
     sudo_refresh

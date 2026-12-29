@@ -278,11 +278,46 @@ if [[ $uses_luks == true ]]; then
   info "Temporary LUKS key prepared for staging."
 fi
 
-disko_rev="$(jq -r '.nodes.disko.locked.rev // empty' "$FLAKE_ROOT/flake.lock")"
-disko_flake="github:nix-community/disko${disko_rev:+/$disko_rev}"
-run_logged "Partitioning and formatting $target_device" \
-  nix --extra-experimental-features "nix-command flakes" run "$disko_flake" -- \
-  --mode destroy,format,mount --flake "$FLAKE_ROOT#$selected_host"
+disk_tools_ready() {
+  local cmd
+  for cmd in sgdisk parted partprobe udevadm wipefs blkid cryptsetup pvcreate vgcreate lvcreate mkfs.btrfs btrfs mkfs.vfat mkfs.ext4 mkswap jq lsblk; do
+    command -v "$cmd" >/dev/null 2>&1 || return 1
+  done
+}
+
+build_disko_script() {
+  local attr="$1" err_file out diag
+  make_temp_file err_file
+  if ! out="$("${SUDO[@]}" nix --extra-experimental-features "nix-command flakes" build --accept-flake-config --no-link --print-out-paths \
+    "$FLAKE_ROOT#nixosConfigurations.$selected_host.config.system.build.$attr" </dev/null 2>"$err_file")"; then
+    diag="$(cat -- "$err_file" 2>/dev/null || true)"
+    rm -f -- "$err_file"
+    cleanup_untrack "$err_file"
+    [[ -n $diag ]] && printf '%s\n' "$diag" >&2
+    fail "Failed to build $attr for $selected_host." "Run 'just check' (nix flake check --no-build) to inspect configuration errors." "Then retry: just disko --host $selected_host"
+  fi
+  rm -f -- "$err_file"
+  cleanup_untrack "$err_file"
+  printf '%s' "$out"
+}
+
+if [[ $MNT_ROOT == /mnt ]]; then
+  if disk_tools_ready; then
+    disko_attr="diskoScriptNoDeps"
+  else
+    disko_attr="diskoScript"
+  fi
+  info "Building $disko_attr for $selected_host..."
+  disko_script="$(build_disko_script "$disko_attr")"
+  run_logged "Partitioning and formatting $target_device" \
+    "${SUDO[@]}" env "PATH=$PATH" "$disko_script"
+else
+  disko_rev="$(jq -r '.nodes.disko.locked.rev // empty' "$FLAKE_ROOT/flake.lock")"
+  disko_flake="github:nix-community/disko${disko_rev:+/$disko_rev}"
+  run_logged "Partitioning and formatting $target_device" \
+    nix --extra-experimental-features "nix-command flakes" run "$disko_flake" -- \
+    --mode destroy,format,mount --root-mountpoint "$MNT_ROOT" --flake "$FLAKE_ROOT#$selected_host"
+fi
 
 restore_disko_base
 if [[ -n $key_dir && -d $key_dir ]]; then
