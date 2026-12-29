@@ -14,7 +14,6 @@ _: {
 
     workspaces = {
       back_and_forth = true;
-      skip_empty = true;
       cross_output_switch = "focus";
     };
 
